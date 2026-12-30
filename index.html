@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>NUTRIVA | Aplikasi Pintar untuk Gizi Seimbang, Hemat, & Anti-Mubazir</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        forest: {
+                            950: '#041d17',
+                            900: '#063d2d',
+                            800: '#0b3a2e',
+                        },
+                        emeraldN: {
+                            DEFAULT: '#057a55',
+                            hover: '#046446',
+                            soft: '#e9f3ee',
+                            wash: '#f4f8f6',
+                            line: '#e2ece7',
+                        },
+                        proto: {
+                            bg: '#fef9e7',
+                            border: '#f5d57a',
+                            text: '#92600a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        html,
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-mono-num {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .portal-backdrop {
+            background:
+                radial-gradient(600px circle at 12% 14%, rgba(5, 122, 85, 0.28), transparent 60%),
+                radial-gradient(520px circle at 88% 85%, rgba(16, 185, 129, 0.16), transparent 60%),
+                linear-gradient(155deg, #041d17 0%, #072920 50%, #0b3a2e 100%);
+        }
+
+        .card-clean {
+            background: #ffffff;
+            border: 1px solid #e2ece7;
+            border-radius: 1.5rem;
+            box-shadow: 0 2px 12px rgba(4, 29, 23, 0.04);
+        }
+
+        .role-card-active {
+            background: #e9f3ee !important;
+            border-color: #057a55 !important;
+            box-shadow: 0 0 0 2px rgba(5, 122, 85, 0.14);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .safe-pb {
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        }
+
+        @media (min-width: 1024px) {
+            .safe-pb {
+                padding-bottom: 2.5rem;
+            }
+        }
+
+        .plate-slice {
+            transition: transform 0.2s ease, filter 0.2s ease;
+            transform-origin: 150px 150px;
+            cursor: pointer;
+        }
+
+        .plate-slice:hover,
+        .plate-slice.active {
+            transform: scale(1.035);
+            filter: brightness(1.06);
+        }
+
+        @keyframes scanLaser {
+            0% {
+                top: 8%;
+                opacity: 0.85;
+            }
+
+            50% {
+                top: 86%;
+                opacity: 1;
+            }
+
+            100% {
+                top: 8%;
+                opacity: 0.85;
+            }
+        }
+
+        .scan-laser {
+            animation: scanLaser 2.1s ease-in-out infinite;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .view-enter {
+            animation: fadeSlide 0.22s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-[#f4f8f6] text-slate-800 antialiased">
+
+    <!-- Toast Container -->
+    <div id="toast-container"
+        class="fixed top-4 right-4 left-4 lg:top-auto lg:bottom-5 lg:left-auto lg:right-5 lg:w-96 z-[120] flex flex-col gap-2 pointer-events-none">
+    </div>
+
+    <!-- =====================================================================
+       LAYAR 1: GERBANG LOGIN TUNGGAL (1-GATEWAY PORTAL)
+       ===================================================================== -->
+    <section id="login-gateway" class="portal-backdrop min-h-screen w-full flex items-center justify-center p-4 sm:p-6">
+        <div
+            class="w-full max-w-[560px] bg-white rounded-3xl border border-[#e2ece7] shadow-[0_24px_70px_rgba(0,0,0,0.42)] p-6 sm:p-8">
+
+            <!-- Header Portal -->
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Emblem Logo NUTRIVA (Daun Hijau + Piring Seimbang) -->
+                    <div
+                        class="w-11 h-11 rounded-2xl bg-[#057a55] text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9.5" />
+                            <path d="M12 2.5v9.5l6.8 4.2" />
+                            <path d="M12 12c-3.5-1.5-5.5-4.2-5.5-7.5 3.3 0 6 2 7.5 5.5" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#063d2d] leading-none">
+                            NUTRIVA</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1.5">Masuk sesuai peran untuk mengakses modul
+                            sistem</p>
+                    </div>
+                </div>
+                <span
+                    class="shrink-0 bg-[#fef9e7] border border-[#f5d57a] text-[#92600a] text-[10px] sm:text-[11px] font-bold px-3 py-1.5 rounded-full tracking-wide uppercase">
+                    MODE PROTOTIPE
+                </span>
+            </div>
+
+            <!-- Form Login -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="mt-6 space-y-4">
+                <div>
+                    <label for="login-email" class="block text-xs font-bold text-slate-700 mb-1.5">Username /
+                        Email</label>
+                    <input id="login-email" type="text" value="admin@nutriva.id" placeholder="nama@nutriva.id"
+                        autocomplete="username" required
+                        class="w-full min-h-[46px] px-4 rounded-xl border border-[#d6e2dc] bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#057a55]/30 focus:border-[#057a55] transition" />
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
+                    <div class="relative">
+                        <input id="login-password" type="password" placeholder="Masukkan kata sandi"
+                            autocomplete="current-password" required
+                            class="w-full min-h-[46px] pl-4 pr-24 rounded-xl border border-[#d6e2dc] bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#057a55]/30 focus:border-[#057a55] transition" />
+                        <button type="button" id="toggle-pw-btn" onclick="togglePasswordVisibility()"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 text-xs font-bold text-[#057a55] hover:bg-[#e9f3ee] rounded-lg transition">
+                            Lihat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error Banner -->
+                <div id="login-error"
+                    class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                </div>
+
+                <button type="submit" id="btn-login-submit"
+                    class="w-full min-h-[48px] rounded-xl bg-[#057a55] hover:bg-[#046446] text-white font-bold text-sm shadow-sm active:scale-[0.99] transition">
+                    Masuk ke Portal
+                </button>
+            </form>
+
+            <!-- Garis Pemisah Putus-Putus -->
+            <div class="border-t border-dashed border-[#d6e2dc] my-6"></div>
+
+            <!-- Daftar 6 Akun Demo -->
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-xs sm:text-sm font-extrabold text-[#063d2d]">Akun Demo Prototipe (Klik untuk isi
+                    otomatis)</h2>
+                <span class="text-xs font-semibold text-slate-500">6 Role</span>
+            </div>
+
+            <div id="demo-role-grid" class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5">
+                <!-- Diisi dinamis oleh JS dari ROLE_CONFIG -->
+            </div>
+
+            <!-- Catatan Kaki -->
+            <p class="mt-5 text-[11px] leading-relaxed text-slate-500">
+                Catatan: Kredensial ditampilkan khusus untuk pengujian prototipe. Pada versi produksi, Warga memakai OTP
+                WhatsApp/QR komunitas, Mitra BUMDes &amp; Bank Kompos memakai tautan verifikasi WhatsApp resmi tanpa
+                login manual, sedangkan otorisasi admin, dapur umum, dan auditor divalidasi di server.
+            </p>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+       LAYAR 2: APLIKASI UTAMA (RBAC SHELL)
+       ===================================================================== -->
+    <div id="app-shell" class="hidden min-h-screen w-full">
+
+        <!-- Desktop Sidebar (>= 1024px) -->
+        <aside
+            class="hidden lg:flex fixed top-0 left-0 h-screen w-[272px] bg-white border-r border-[#e2ece7] flex-col z-40">
+            <div class="p-5 pb-4">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 rounded-2xl bg-[#057a55] text-white flex items-center justify-center shrink-0">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9.5" />
+                            <path d="M12 2.5v9.5l6.8 4.2" />
+                            <path d="M12 12c-3.5-1.5-5.5-4.2-5.5-7.5 3.3 0 6 2 7.5 5.5" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-lg font-extrabold tracking-tight text-[#063d2d] leading-none">NUTRIVA</div>
+                        <p class="text-[10px] font-medium text-slate-500 mt-1 leading-tight">Gizi Seimbang, Hemat, &amp;
+                            Anti-Mubazir</p>
+                    </div>
+                </div>
+
+                <!-- Active Role Profile Card -->
+                <div id="sidebar-profile-card" class="mt-5 p-3.5 rounded-2xl bg-[#f4f8f6] border border-[#e2ece7]">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Filtered Role Navigation -->
+            <nav id="sidebar-nav" class="flex-1 px-3 space-y-1 overflow-y-auto no-scrollbar">
+                <!-- Populated by JS -->
+            </nav>
+
+            <!-- Logout / Switch Role -->
+            <div class="p-4 border-t border-[#e2ece7]">
+                <button onclick="logoutPortal()"
+                    class="w-full min-h-[44px] px-4 rounded-xl border border-[#d6e2dc] bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Keluar / Ganti Role</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Mobile Sticky Top Header (< 1024px) -->
+        <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e2ece7] px-4 py-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-[#057a55] text-white flex items-center justify-center shrink-0">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9.5" />
+                            <path d="M12 2.5v9.5l6.8 4.2" />
+                            <path d="M12 12c-3.5-1.5-5.5-4.2-5.5-7.5 3.3 0 6 2 7.5 5.5" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-extrabold text-[#063d2d] leading-none">NUTRIVA</div>
+                        <span id="mobile-role-badge"
+                            class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e9f3ee] text-[#057a55] truncate max-w-[160px]">Role</span>
+                    </div>
+                </div>
+                <button onclick="logoutPortal()"
+                    class="shrink-0 min-h-[40px] px-3 rounded-xl border border-[#d6e2dc] bg-white text-slate-700 hover:text-rose-700 text-xs font-bold flex items-center gap-1.5 transition">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Ganti</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Shell -->
+        <main class="lg:ml-[272px] min-h-screen safe-pb">
+            <!-- Desktop Top Header -->
+            <div
+                class="hidden lg:flex items-center justify-between px-8 py-4 bg-white border-b border-[#e2ece7] sticky top-0 z-20">
+                <div>
+                    <h2 id="desktop-view-title" class="text-lg font-extrabold text-[#063d2d]">Beranda</h2>
+                    <p id="desktop-view-subtitle" class="text-xs text-slate-500">Aplikasi Pintar untuk Gizi Seimbang,
+                        Hemat, &amp; Anti-Mubazir</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="desktop-proto-badge"
+                        class="bg-[#fef9e7] border border-[#f5d57a] text-[#92600a] text-[10px] font-bold px-3 py-1 rounded-full uppercase">MODE
+                        PROTOTIPE</span>
+                    <button id="btn-api-settings" onclick="openApiKeyModal()"
+                        class="min-h-[38px] px-3 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] hover:bg-[#e9f3ee] text-xs font-bold text-slate-700 hidden items-center gap-1.5 transition">
+                        <span>API Gemini</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Read-Only Banner for Auditor -->
+            <div id="readonly-banner"
+                class="hidden mx-4 lg:mx-8 mt-4 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-semibold flex items-start gap-2.5">
+                <svg class="w-4 h-4 shrink-0 mt-0.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span>Mode Auditor Baca-Saja: Anda hanya dapat memantau metrik agregat anonim, tren pangan lokal, dan
+                    dokumentasi arsitektur tanpa izin mengubah data atau mengakses foto pengguna.</span>
+            </div>
+
+            <!-- Dynamic Active View Container -->
+            <div id="view-container" class="max-w-[1280px] mx-auto px-4 lg:px-8 pt-4 lg:pt-6 space-y-5">
+                <!-- Rendered by RBAC View Engine -->
+            </div>
+        </main>
+
+        <!-- Mobile Bottom Navigation (< 1024px) -->
+        <nav id="mobile-bottom-nav"
+            class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-[#e2ece7] px-2 pt-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))]">
+            <!-- Populated dynamically based on role -->
+        </nav>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modal-backdrop"
+        class="hidden fixed inset-0 z-[100] bg-[#041d17]/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+        onclick="if(event.target===this) closeModal()">
+        <div id="modal-body"
+            class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl border border-[#e2ece7]">
+        </div>
+    </div>
+
+    <!-- Hidden Canvas for Temporary Image Processing -->
+    <canvas id="capture-canvas" class="hidden"></canvas>
+
+    <script>
+        /* =====================================================================
+           NUTRIVA: SINGLE-FILE RBAC PORTAL & 4-LAYER ENGINE
+           Session: sessionStorage ('nutriva_session_v1')
+           Database: localStorage ('nutriva_db_v1')
+           ===================================================================== */
+
+        const SESSION_KEY = 'nutriva_session_v1';
+        const DB_KEY = 'nutriva_db_v1';
+        const API_KEY_STORAGE = 'nutriva_gemini_key_v1';
+
+        // Single Source of Truth RBAC Configuration
+        const ROLE_CONFIG = {
+            admin: {
+                key: 'admin',
+                label: 'Admin / Pengelola Nutriva',
+                shortLabel: 'Admin Nutriva',
+                email: 'admin@nutriva.id',
+                password: 'nutriva2026',
+                badge: 'Akses Penuh',
+                badgeClass: 'bg-[#e9f3ee] text-[#057a55] border border-[#057a55]/25',
+                avatar: 'AN',
+                desc: 'Akses penuh: 4 lapisan, data pangan & audit',
+                defaultView: 'beranda',
+                allowedViews: ['beranda', 'kamera', 'menu', 'poin', 'petani', 'kompos', 'arsitektur'],
+                cameraModes: ['kulkas', 'piringku', 'organik'],
+                readOnly: false
+            },
+            warga: {
+                key: 'warga',
+                label: 'Warga / Keluarga & Anak Kos',
+                shortLabel: 'Warga',
+                email: 'warga@nutriva.id',
+                password: 'sehat2026',
+                badge: 'Warga',
+                badgeClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+                avatar: 'WG',
+                desc: 'Isi Piringku, Kamera AI, Kulkas & Poin Organik',
+                defaultView: 'beranda',
+                allowedViews: ['beranda', 'kamera', 'menu', 'poin'],
+                cameraModes: ['kulkas', 'piringku', 'organik'],
+                readOnly: false
+            },
+            dapur: {
+                key: 'dapur',
+                label: 'Manajer Dapur Umum',
+                shortLabel: 'Dapur Umum',
+                email: 'dapur@nutriva.id',
+                password: 'dapur2026',
+                badge: 'Operasional Dapur',
+                badgeClass: 'bg-amber-50 text-amber-800 border border-amber-200',
+                avatar: 'DU',
+                desc: 'Hanya Menu Massal, Belanja & Scan Stok Dapur',
+                defaultView: 'menu',
+                allowedViews: ['menu', 'kamera', 'wa_dapur'],
+                cameraModes: ['kulkas', 'piringku'],
+                readOnly: false
+            },
+            bumdes: {
+                key: 'bumdes',
+                label: 'Mitra Petani / BUMDes',
+                shortLabel: 'Mitra BUMDes',
+                email: 'bumdes@nutriva.id',
+                password: 'panen2026',
+                badge: 'Mitra Suplai',
+                badgeClass: 'bg-lime-50 text-lime-800 border border-lime-200',
+                avatar: 'BM',
+                desc: 'Hanya Sinyal Pasar Anonim & Update Harga/Stok',
+                defaultView: 'petani',
+                allowedViews: ['petani', 'katalog_suplai'],
+                cameraModes: [],
+                readOnly: false
+            },
+            kompos: {
+                key: 'kompos',
+                label: 'Operator Bank Kompos / BSF',
+                shortLabel: 'Operator Kompos',
+                email: 'kompos@nutriva.id',
+                password: 'maggot2026',
+                badge: 'Mitra Kompos',
+                badgeClass: 'bg-teal-50 text-teal-800 border border-teal-200',
+                avatar: 'KB',
+                desc: 'Hanya Verifikasi Setor Organik & Voucher',
+                defaultView: 'kompos',
+                allowedViews: ['kompos', 'kamera'],
+                cameraModes: ['organik'],
+                readOnly: false
+            },
+            audit: {
+                key: 'audit',
+                label: 'Auditor Gizi / Peneliti / Pemda',
+                shortLabel: 'Auditor Baca-Saja',
+                email: 'audit@nutriva.id',
+                password: 'gizi2026',
+                badge: 'Baca-Saja',
+                badgeClass: 'bg-sky-50 text-sky-800 border border-sky-200',
+                avatar: 'AG',
+                desc: 'Baca-saja: Dampak, Tren Anonim & Arsitektur',
+                defaultView: 'audit',
+                allowedViews: ['audit', 'arsitektur'],
+                cameraModes: [],
+                readOnly: true
+            }
+        };
+
+        const VIEW_META = {
+            beranda: { label: 'Beranda', subtitle: 'Ringkasan Isi Piringku, dampak hemat & simulator Bot WA', icon: 'home' },
+            kamera: { label: 'Kamera AI', subtitle: 'Pemindai pintar multi-mode ramah privasi', icon: 'camera' },
+            menu: { label: 'Menu & Pangan', subtitle: 'Optimasi menu 7 hari, belanja, stok kulkas & TKPI lokal', icon: 'utensils' },
+            wa_dapur: { label: 'WA Dapur Umum', subtitle: 'Broadcast belanja massal & ringkasan operasional dapur', icon: 'message' },
+            poin: { label: 'Poin Organik', subtitle: 'Dompet poin, riwayat setor kompos & tukar voucher lokal', icon: 'award' },
+            petani: { label: 'Dasbor BUMDes', subtitle: 'Sinyal permintaan pasar anonim & update harga real-time', icon: 'sprout' },
+            katalog_suplai: { label: 'Katalog Suplai', subtitle: 'Kelola harga, stok & status musim panen 19 komoditas', icon: 'table' },
+            kompos: { label: 'Bank Kompos', subtitle: 'Verifikasi setoran organik, poin & pencairan voucher', icon: 'recycle' },
+            audit: { label: 'Audit & Dampak', subtitle: 'Metrik agregat anonim & indeks TKPI pangan lokal', icon: 'chart' },
+            arsitektur: { label: 'Arsitektur', subtitle: 'Dokumentasi 4 lapisan NUTRIVA, keunggulan & batasan', icon: 'layers' }
+        };
+
+        // Route Guard Functions
+        function canAccessView(role, viewId) {
+            const cfg = ROLE_CONFIG[role];
+            return !!(cfg && cfg.allowedViews.includes(viewId));
+        }
+
+        function canUseCameraMode(role, mode) {
+            const cfg = ROLE_CONFIG[role];
+            return !!(cfg && cfg.cameraModes.includes(mode));
+        }
+
+        function isReadOnly(role) {
+            const cfg = ROLE_CONFIG[role];
+            return !!(cfg && cfg.readOnly);
+        }
+
+        // Inline SVG Icons (100% reliable offline)
+        function iconSvg(name, cls = 'w-5 h-5') {
+            const icons = {
+                home: `<path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10"/>`,
+                camera: `<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>`,
+                utensils: `<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>`,
+                message: `<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>`,
+                award: `<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>`,
+                sprout: `<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>`,
+                table: `<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>`,
+                recycle: `<path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.55-.89 1.78 1.78 0 0 0-.01-1.78l-3.95-6.83"/><path d="M14 4.5 11.79 8.3a1.8 1.8 0 0 1-3.1 0L6.5 4.5"/>`,
+                chart: `<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>`,
+                layers: `<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>`,
+                shield: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>`,
+                lock: `<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`,
+                check: `<polyline points="20 6 9 17 4 12"/>`,
+                refresh: `<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>`
+            };
+            return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name] || ''}</svg>`;
+        }
+
+        // 19 Komoditas Pangan Lokal Indonesia (Layer 1 TKPI & Harga BUMDes)
+        const INITIAL_COMMODITIES = [
+            { id: 'ikan_gabus', sku: 'NTV-LK01', name: 'Ikan Gabus', category: 'Lauk', price: 42000, unit: 'kg', inSeason: false, stockKg: 48, distanceKm: 18, carbon: 1.9, protein: 25.2, fiber: 0.0, carb: 0.0, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'ikan_patin', sku: 'NTV-LK02', name: 'Ikan Patin', category: 'Lauk', price: 28000, unit: 'kg', inSeason: true, stockKg: 120, distanceKm: 12, carbon: 1.8, protein: 17.0, fiber: 0.0, carb: 0.0, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'daun_kelor', sku: 'NTV-SY01', name: 'Daun Kelor', category: 'Sayur', price: 12000, unit: 'kg', inSeason: true, stockKg: 65, distanceKm: 4, carbon: 0.3, protein: 6.7, fiber: 2.0, carb: 8.3, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'tempe', sku: 'NTV-LK03', name: 'Tempe', category: 'Lauk', price: 14000, unit: 'kg', inSeason: true, stockKg: 95, distanceKm: 6, carbon: 0.6, protein: 18.3, fiber: 1.4, carb: 12.7, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'tahu', sku: 'NTV-LK04', name: 'Tahu', category: 'Lauk', price: 12000, unit: 'kg', inSeason: true, stockKg: 88, distanceKm: 5, carbon: 0.6, protein: 10.9, fiber: 0.5, carb: 0.8, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'ubi_jalar', sku: 'NTV-PK01', name: 'Ubi Jalar', category: 'Pokok', price: 9000, unit: 'kg', inSeason: true, stockKg: 150, distanceKm: 9, carbon: 0.4, protein: 1.8, fiber: 3.0, carb: 27.9, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'sagu', sku: 'NTV-PK02', name: 'Sagu', category: 'Pokok', price: 14000, unit: 'kg', inSeason: false, stockKg: 70, distanceKm: 22, carbon: 0.5, protein: 0.6, fiber: 0.5, carb: 85.6, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'kacang_hijau', sku: 'NTV-LK05', name: 'Kacang Hijau', category: 'Lauk', price: 18000, unit: 'kg', inSeason: true, stockKg: 60, distanceKm: 14, carbon: 0.5, protein: 22.9, fiber: 7.5, carb: 56.8, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'bayam_lokal', sku: 'NTV-SY02', name: 'Bayam Lokal', category: 'Sayur', price: 8000, unit: 'kg', inSeason: true, stockKg: 80, distanceKm: 5, carbon: 0.3, protein: 2.9, fiber: 2.2, carb: 3.6, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'kangkung', sku: 'NTV-SY03', name: 'Kangkung', category: 'Sayur', price: 7500, unit: 'kg', inSeason: true, stockKg: 92, distanceKm: 3, carbon: 0.3, protein: 2.6, fiber: 2.1, carb: 3.1, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'singkong', sku: 'NTV-PK03', name: 'Singkong', category: 'Pokok', price: 6500, unit: 'kg', inSeason: true, stockKg: 180, distanceKm: 7, carbon: 0.3, protein: 1.2, fiber: 1.8, carb: 34.7, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'pepaya_muda', sku: 'NTV-SY04', name: 'Pepaya Muda', category: 'Sayur', price: 6000, unit: 'kg', inSeason: true, stockKg: 75, distanceKm: 5, carbon: 0.3, protein: 1.0, fiber: 1.7, carb: 4.9, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'labu_siam', sku: 'NTV-SY05', name: 'Labu Siam', category: 'Sayur', price: 6500, unit: 'kg', inSeason: false, stockKg: 58, distanceKm: 9, carbon: 0.3, protein: 0.8, fiber: 1.7, carb: 4.5, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'telur_kampung', sku: 'NTV-LK06', name: 'Telur Ayam Kampung', category: 'Lauk', price: 36000, unit: 'kg', inSeason: false, stockKg: 42, distanceKm: 10, carbon: 1.7, protein: 12.6, fiber: 0.0, carb: 0.7, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'lele', sku: 'NTV-LK07', name: 'Lele', category: 'Lauk', price: 24000, unit: 'kg', inSeason: true, stockKg: 110, distanceKm: 8, carbon: 1.5, protein: 18.0, fiber: 0.0, carb: 0.0, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'pisang_kepok', sku: 'NTV-BH01', name: 'Pisang Kepok', category: 'Buah', price: 11000, unit: 'kg', inSeason: true, stockKg: 130, distanceKm: 6, carbon: 0.4, protein: 1.1, fiber: 2.3, carb: 26.3, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'beras_merah', sku: 'NTV-PK04', name: 'Beras Merah Lokal', category: 'Pokok', price: 16500, unit: 'kg', inSeason: false, stockKg: 140, distanceKm: 15, carbon: 1.1, protein: 7.5, fiber: 3.5, carb: 76.2, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'bawang_merah', sku: 'NTV-SY06', name: 'Bawang Merah', category: 'Sayur', price: 34000, unit: 'kg', inSeason: false, stockKg: 54, distanceKm: 20, carbon: 0.5, protein: 1.5, fiber: 1.7, carb: 9.3, updatedBy: 'Sistem', updatedAt: 'Hari ini' },
+            { id: 'cabai_rawit', sku: 'NTV-SY07', name: 'Cabai Rawit', category: 'Sayur', price: 48000, unit: 'kg', inSeason: false, stockKg: 26, distanceKm: 16, carbon: 0.6, protein: 2.0, fiber: 1.5, carb: 8.8, updatedBy: 'Sistem', updatedAt: 'Hari ini' }
+        ];
+
+        const VOUCHER_CATALOG = [
+            { id: 'v1', title: 'Diskon Rp10.000 Paket Sayur BUMDes', points: 100, partner: 'BUMDes Indralaya' },
+            { id: 'v2', title: 'Bonus 1 kg Ubi atau Kelor Segar', points: 120, partner: 'Pasar Tani Lokal' },
+            { id: 'v3', title: 'Potongan Rp15.000 Ikan Gabus / Patin', points: 180, partner: 'Nelayan Ogan Ilir' },
+            { id: 'v4', title: 'Paket Tempe & Kacang Hijau Desa', points: 220, partner: 'Koperasi Desa' }
+        ];
+
+        const MEAL_TEMPLATES = [
+            { title: 'Bubur Ubi & Kacang Hijau', ids: ['ubi_jalar', 'kacang_hijau'], costBase: 9000 },
+            { title: 'Telur Dadar Daun Kelor', ids: ['telur_kampung', 'daun_kelor', 'beras_merah'], costBase: 12000 },
+            { title: 'Singkong Rebus & Pisang Kepok', ids: ['singkong', 'pisang_kepok'], costBase: 7000 },
+            { title: 'Sup Patin Kelor Bening', ids: ['ikan_patin', 'daun_kelor', 'beras_merah'], costBase: 15500 },
+            { title: 'Lele Goreng & Tumis Kangkung', ids: ['lele', 'kangkung', 'beras_merah'], costBase: 14500 },
+            { title: 'Tempe Orek & Sayur Bayam', ids: ['tempe', 'bayam_lokal', 'beras_merah'], costBase: 10000 },
+            { title: 'Gabus Kuah Labu Siam', ids: ['ikan_gabus', 'labu_siam', 'beras_merah'], costBase: 18500 },
+            { title: 'Tahu Tumis Pepaya Muda', ids: ['tahu', 'pepaya_muda', 'beras_merah'], costBase: 9500 },
+            { title: 'Sagu Lempeng & Ikan Patin', ids: ['sagu', 'ikan_patin', 'bayam_lokal'], costBase: 16000 }
+        ];
+
+        const PLATE_INFO = {
+            sayur: { title: 'Sayuran Lokal (1/3 Piring)', color: 'text-[#057a55]', bg: 'bg-[#e9f3ee]', desc: 'Daun kelor, bayam lokal, kangkung, pepaya muda, labu siam.', tip: 'Ukuran visual: 2 kepalan tangan per makan agar serat cukup.' },
+            pokok: { title: 'Makanan Pokok (1/3 Piring)', color: 'text-amber-700', bg: 'bg-amber-50', desc: 'Beras merah lokal, ubi jalar, singkong, sagu.', tip: 'Ukuran visual: 1 kepalan tangan atau 1 porsi ubi rebus sedang.' },
+            lauk: { title: 'Lauk Pauk Lokal (1/6 Piring)', color: 'text-sky-700', bg: 'bg-sky-50', desc: 'Ikan patin, ikan gabus, lele, tempe, tahu, telur kampung, kacang hijau.', tip: 'Ukuran visual: 1 telapak tangan untuk protein harian.' },
+            buah: { title: 'Buah Lokal (1/6 Piring)', color: 'text-orange-700', bg: 'bg-orange-50', desc: 'Pisang kepok dan buah musiman lokal.', tip: 'Ukuran visual: 1 buah pisang sedang sebagai penutup segar.' }
+        };
+
+        function createDefaultDb() {
+            return {
+                commodities: JSON.parse(JSON.stringify(INITIAL_COMMODITIES)),
+                fridge: [
+                    { id: 'bayam_lokal', name: 'Bayam Lokal', qty: '1 ikat', daysLeft: 1 },
+                    { id: 'tempe', name: 'Tempe', qty: '1 papan', daysLeft: 2 },
+                    { id: 'ikan_patin', name: 'Ikan Patin', qty: '0,5 kg', daysLeft: 2 },
+                    { id: 'ubi_jalar', name: 'Ubi Jalar', qty: '1 kg', daysLeft: 5 }
+                ],
+                mealPlan: [],
+                shoppingChecked: {},
+                wargaMode: 'kos',
+                dapurPortions: 50,
+                prioritySlider: 50,
+                points: 340,
+                savingsTotal: 45000,
+                wasteSavedKg: 1.2,
+                carbonSavedKg: 2.4,
+                organicProcessedKg: 14.6,
+                organicTickets: [
+                    { id: 'TK-101', source: 'Warga Komunitas #12', type: 'Kulit Sayur', kg: 1.2, points: 120, status: 'Menunggu Verifikasi', date: 'Hari ini' }
+                ],
+                organicHistory: [
+                    { id: 'OR-901', type: 'Kulit Sayur', kg: 1.5, points: 150, status: 'Terverifikasi', date: '2 hari lalu' },
+                    { id: 'OR-902', type: 'Tulang Ikan', kg: 0.9, points: 90, status: 'Terverifikasi', date: '5 hari lalu' }
+                ],
+                vouchers: [
+                    { code: 'NTV-84A2', title: 'Diskon Rp10.000 Paket Sayur BUMDes', partner: 'BUMDes Indralaya', points: 100, status: 'Menunggu Konfirmasi', date: 'Hari ini' }
+                ],
+                activityLogs: [
+                    { time: '09:10', actor: 'Mitra BUMDes', text: 'Memperbarui stok Daun Kelor (65 kg) status Panen.' },
+                    { time: '08:45', actor: 'Warga (Anonim)', text: 'Mengajukan tiket setor organik 1,2 kg (Kulit Sayur).' },
+                    { time: '08:20', actor: 'Dapur Umum', text: 'Menyusun kebutuhan massal untuk 50 porsi minggu ini.' }
+                ]
+            };
+        }
+
+        let db = loadDb();
+        let session = loadSession();
+        let currentView = null;
+        let menuSubTab = 'jadwal';
+        let activePlateSlice = 'sayur';
+        let activeCamMode = null;
+        let cameraStream = null;
+        let currentFacing = 'environment';
+        let torchOn = false;
+        let chartInstances = {};
+        let waMessages = [
+            { from: 'bot', text: 'Halo! Saya Bot NUTRIVA. Tekan tombol cepat di bawah untuk cek daftar belanja, pengingat kulkas, ide menu, atau saldo poin organik.' }
+        ];
+
+        function loadDb() {
+            try {
+                const raw = localStorage.getItem(DB_KEY);
+                if (!raw) return createDefaultDb();
+                return { ...createDefaultDb(), ...JSON.parse(raw) };
+            } catch {
+                return createDefaultDb();
+            }
+        }
+
+        function saveDb() {
+            try {
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+            } catch { }
+        }
+
+        function loadSession() {
+            try {
+                const raw = sessionStorage.getItem(SESSION_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                return ROLE_CONFIG[parsed?.role] ? parsed : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function saveSession(roleKey) {
+            session = { role: roleKey, loginAt: new Date().toISOString() };
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        }
+
+        function clearSession() {
+            session = null;
+            sessionStorage.removeItem(SESSION_KEY);
+        }
+
+        function addLog(actor, text) {
+            const now = new Date();
+            const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            db.activityLogs.unshift({ time, actor, text });
+            if (db.activityLogs.length > 20) db.activityLogs.pop();
+        }
+
+        // Format Helpers
+        function formatRp(n) {
+            return 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0));
+        }
+        function formatKg(n) {
+            return new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Number(n) || 0) + ' kg';
+        }
+
+        function showToast(msg, type = 'success') {
+            const wrap = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const cls = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : type === 'info'
+                    ? 'bg-[#063d2d] text-white'
+                    : 'bg-[#057a55] text-white';
+            el.className = `${cls} px-4 py-3 rounded-2xl shadow-lg text-xs font-bold pointer-events-auto transition-all`;
+            el.textContent = msg;
+            wrap.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(6px)';
+                setTimeout(() => el.remove(), 220);
+            }, 3000);
+        }
+
+        // =====================================================================
+        // PORTAL LOGIN LOGIC (1-GATEWAY)
+        // =====================================================================
+        function renderDemoRoleCards() {
+            const grid = document.getElementById('demo-role-grid');
+            const activeEmail = document.getElementById('login-email').value.trim().toLowerCase();
+            grid.innerHTML = Object.values(ROLE_CONFIG).map(r => {
+                const isActive = r.email === activeEmail;
+                return `
+          <button type="button" onclick="selectDemoRole('${r.key}')" ondblclick="quickLoginRole('${r.key}')"
+                  class="text-left p-3.5 rounded-2xl bg-[#f4f8f6] hover:bg-[#e9f3ee] border border-[#e2ece7] transition flex flex-col justify-between gap-1.5 ${isActive ? 'role-card-active' : ''}">
+            <div class="text-xs font-extrabold text-[#063d2d] leading-snug">${r.label}</div>
+            <div class="font-mono-num text-[11px] font-semibold text-[#057a55] break-all">${r.email} / ${r.password}</div>
+            <div class="text-[11px] text-slate-500 leading-snug">${r.desc}</div>
+          </button>
+        `;
+            }).join('');
+        }
+
+        function selectDemoRole(roleKey) {
+            const r = ROLE_CONFIG[roleKey];
+            if (!r) return;
+            document.getElementById('login-email').value = r.email;
+            document.getElementById('login-password').value = r.password;
+            document.getElementById('login-error').classList.add('hidden');
+            renderDemoRoleCards();
+            document.getElementById('btn-login-submit').focus();
+        }
+
+        function quickLoginRole(roleKey) {
+            selectDemoRole(roleKey);
+            enterPortal(roleKey);
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('login-password');
+            const btn = document.getElementById('toggle-pw-btn');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Sembunyikan';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Lihat';
+            }
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const err = document.getElementById('login-error');
+
+            const matched = Object.values(ROLE_CONFIG).find(r => r.email.toLowerCase() === email && r.password === password);
+            if (!matched) {
+                err.textContent = 'Kombinasi email dan kata sandi tidak cocok. Klik salah satu kartu akun demo di bawah untuk mengisi otomatis.';
+                err.classList.remove('hidden');
+                return;
+            }
+            err.classList.add('hidden');
+            enterPortal(matched.key);
+        }
+
+        function enterPortal(roleKey) {
+            saveSession(roleKey);
+            const r = ROLE_CONFIG[roleKey];
+            document.getElementById('login-gateway').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            // Default camera mode for allowed roles
+            activeCamMode = r.cameraModes.length ? r.cameraModes[0] : null;
+            if (!db.mealPlan.length) generateMealPlan(true);
+
+            renderShellChrome();
+            navigateTo(r.defaultView);
+            showToast(`Selamat datang, ${r.label}!`);
+        }
+
+        function logoutPortal() {
+            stopCamera();
+            destroyAllCharts();
+            clearSession();
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-gateway').classList.remove('hidden');
+            document.getElementById('login-password').value = '';
+            renderDemoRoleCards();
+            showToast('Anda telah keluar dari portal.', 'info');
+        }
+
+        // =====================================================================
+        // RBAC SHELL, NAVIGATION & CHART CLEANUP
+        // =====================================================================
+        function destroyAllCharts() {
+            Object.values(chartInstances).forEach(ch => {
+                try { ch.destroy(); } catch { }
+            });
+            chartInstances = {};
+        }
+
+        function renderShellChrome() {
+            const r = ROLE_CONFIG[session.role];
+            // Sidebar Profile
+            document.getElementById('sidebar-profile-card').innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#057a55] text-white font-extrabold text-sm flex items-center justify-center shrink-0">${r.avatar}</div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-[#063d2d] truncate">${r.shortLabel}</div>
+            <div class="font-mono-num text-[10px] text-slate-500 truncate">${r.email}</div>
+          </div>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${r.badgeClass}">${r.badge}</span>
+          ${r.readOnly ? '<span class="text-[10px] font-bold text-sky-700">100% Aman</span>' : ''}
+        </div>
+      `;
+
+            // Mobile header badge
+            document.getElementById('mobile-role-badge').textContent = r.shortLabel;
+
+            // Show read-only banner for auditor
+            document.getElementById('readonly-banner').classList.toggle('hidden', !r.readOnly);
+
+            // Show API Key button only if role can use camera
+            const apiBtn = document.getElementById('btn-api-settings');
+            apiBtn.classList.toggle('hidden', r.cameraModes.length === 0);
+            apiBtn.classList.toggle('inline-flex', r.cameraModes.length > 0);
+
+            renderNavMenus();
+        }
+
+        function renderNavMenus() {
+            const r = ROLE_CONFIG[session.role];
+            // Desktop Sidebar
+            document.getElementById('sidebar-nav').innerHTML = r.allowedViews.map(v => {
+                const meta = VIEW_META[v];
+                const active = currentView === v;
+                return `
+          <button onclick="navigateTo('${v}')" class="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${active ? 'bg-[#e9f3ee] text-[#057a55]' : 'text-slate-600 hover:bg-[#f4f8f6]'
+                    }">
+            ${iconSvg(meta.icon, 'w-5 h-5 shrink-0')}
+            <span class="truncate">${meta.label}</span>
+          </button>
+        `;
+            }).join('');
+
+            // Mobile Bottom Navigation (adaptive center camera only if allowed)
+            const mobileNav = document.getElementById('mobile-bottom-nav');
+            const hasCam = r.allowedViews.includes('kamera');
+            const views = r.allowedViews.slice(0, 5);
+            if (hasCam) {
+                const others = views.filter(v => v !== 'kamera').slice(0, 4);
+                const left = others.slice(0, Math.ceil(others.length / 2));
+                const right = others.slice(Math.ceil(others.length / 2));
+                const items = [...left, 'kamera', ...right];
+                mobileNav.innerHTML = `
+          <div class="grid items-end max-w-md mx-auto" style="grid-template-columns: repeat(${items.length}, minmax(0, 1fr));">
+            ${items.map(v => {
+                    const meta = VIEW_META[v];
+                    const active = currentView === v;
+                    if (v === 'kamera') {
+                        return `
+                  <button onclick="navigateTo('kamera')" class="flex flex-col items-center justify-center -mt-6">
+                    <div class="w-14 h-14 rounded-full bg-[#057a55] hover:bg-[#046446] text-white border-4 border-[#f4f8f6] shadow-lg flex items-center justify-center active:scale-95 transition">
+                      ${iconSvg('camera', 'w-6 h-6')}
+                    </div>
+                    <span class="text-[10px] font-bold ${active ? 'text-[#057a55]' : 'text-slate-600'} mt-0.5">Kamera</span>
+                  </button>
+                `;
+                    }
+                    return `
+                <button onclick="navigateTo('${v}')" class="flex flex-col items-center justify-center min-h-[48px] text-[10px] font-bold ${active ? 'text-[#057a55]' : 'text-slate-400'}">
+                  ${iconSvg(meta.icon, 'w-5 h-5 mb-0.5')}
+                  <span class="truncate max-w-[68px]">${meta.label.split(' ')[0]}</span>
+                </button>
+              `;
+                }).join('')}
+          </div>
+        `;
+            } else {
+                mobileNav.innerHTML = `
+          <div class="grid items-center max-w-md mx-auto" style="grid-template-columns: repeat(${views.length}, minmax(0, 1fr));">
+            ${views.map(v => {
+                    const meta = VIEW_META[v];
+                    const active = currentView === v;
+                    return `
+                <button onclick="navigateTo('${v}')" class="flex flex-col items-center justify-center min-h-[48px] text-[10px] font-bold ${active ? 'text-[#057a55]' : 'text-slate-400'}">
+                  ${iconSvg(meta.icon, 'w-5 h-5 mb-0.5')}
+                  <span class="truncate max-w-[84px]">${meta.label}</span>
+                </button>
+              `;
+                }).join('')}
+          </div>
+        `;
+            }
+        }
+
+        function navigateTo(viewId) {
+            if (!session || !ROLE_CONFIG[session.role]) return logoutPortal();
+            if (currentView !== viewId && cameraStream) stopCamera();
+            destroyAllCharts();
+
+            const r = ROLE_CONFIG[session.role];
+            const container = document.getElementById('view-container');
+
+            if (!canAccessView(session.role, viewId)) {
+                showToast('Akses dibatasi untuk peran Anda.', 'error');
+                document.getElementById('desktop-view-title').textContent = 'Akses Dibatasi';
+                document.getElementById('desktop-view-subtitle').textContent = 'Penjaga izin RBAC NUTRIVA';
+                container.innerHTML = `
+          <div class="card-clean p-8 text-center max-w-lg mx-auto mt-8 space-y-4 view-enter">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              ${iconSvg('lock', 'w-7 h-7')}
+            </div>
+            <h3 class="text-xl font-extrabold text-[#063d2d]">Akses Dibatasi</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Peran aktif Anda (<strong>${r.label}</strong>) tidak memiliki izin untuk membuka modul <strong>${VIEW_META[viewId]?.label || viewId}</strong>.
+            </p>
+            <button onclick="navigateTo('${r.defaultView}')" class="px-5 py-3 rounded-xl bg-[#057a55] hover:bg-[#046446] text-white text-xs font-bold transition">
+              Kembali ke Modul Utama (${VIEW_META[r.defaultView].label})
+            </button>
+          </div>
+        `;
+                return;
+            }
+
+            currentView = viewId;
+            const meta = VIEW_META[viewId];
+            document.getElementById('desktop-view-title').textContent = meta.label;
+            document.getElementById('desktop-view-subtitle').textContent = meta.subtitle;
+            renderNavMenus();
+
+            container.innerHTML = '';
+            if (viewId === 'beranda') renderBerandaView(container);
+            else if (viewId === 'kamera') renderKameraView(container);
+            else if (viewId === 'menu') renderMenuView(container);
+            else if (viewId === 'wa_dapur') renderWaDapurView(container);
+            else if (viewId === 'poin') renderPoinView(container);
+            else if (viewId === 'petani') renderPetaniView(container);
+            else if (viewId === 'katalog_suplai') renderKatalogSuplaiView(container);
+            else if (viewId === 'kompos') renderKomposView(container);
+            else if (viewId === 'audit') renderAuditView(container);
+            else if (viewId === 'arsitektur') renderArsitekturView(container);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // MODUL A: BERANDA (ADMIN & WARGA)
+        // =====================================================================
+        function renderBerandaView(container) {
+            const r = ROLE_CONFIG[session.role];
+            const modes = session.role === 'admin'
+                ? [{ k: 'kos', l: 'Anak Kos' }, { k: 'keluarga', l: 'Keluarga Hemat' }, { k: 'dapur', l: 'Dapur Umum' }]
+                : [{ k: 'kos', l: 'Anak Kos' }, { k: 'keluarga', l: 'Keluarga Hemat' }];
+            const expiring = [...db.fridge].sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 4);
+
+            container.innerHTML = `
+        <div class="space-y-5 view-enter">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-[#057a55]">Halo, ${r.shortLabel}</p>
+              <h2 class="text-2xl font-extrabold text-[#063d2d] tracking-tight">Ringkasan Meja Makan Lokal</h2>
+            </div>
+            <div class="inline-flex bg-white border border-[#e2ece7] p-1 rounded-2xl self-start">
+              ${modes.map(m => `
+                <button onclick="setWargaMode('${m.k}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition min-h-[38px] ${db.wargaMode === m.k ? 'bg-[#057a55] text-white shadow-sm' : 'text-slate-600 hover:bg-[#f4f8f6]'
+                }">${m.l}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Top Bento: Isi Piringku + 4 Kartu Dampak -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 card-clean p-5">
+              <h3 class="text-base font-extrabold text-[#063d2d]">Diagram Interaktif "Isi Piringku"</h3>
+              <p class="text-xs text-slate-500 mt-0.5 mb-4">Klik tiap bagian piring untuk melihat contoh bahan lokal hemat tanpa hitung kalori kaku.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div class="flex justify-center">
+                  <svg viewBox="0 0 300 300" class="w-52 h-52 sm:w-56 sm:h-56">
+                    <circle cx="150" cy="150" r="142" fill="#f4f8f6" stroke="#e2ece7" stroke-width="3"/>
+                    <circle cx="150" cy="150" r="126" fill="#fff"/>
+                    <path onclick="selectPlate('sayur')" class="plate-slice ${activePlateSlice === 'sayur' ? 'active' : ''}" d="M150,150 L46,90 A120,120 0 0,1 254,90 Z" fill="#057a55" stroke="#fff" stroke-width="4"/>
+                    <path onclick="selectPlate('pokok')" class="plate-slice ${activePlateSlice === 'pokok' ? 'active' : ''}" d="M150,150 L150,270 A120,120 0 0,1 46,90 Z" fill="#d97706" stroke="#fff" stroke-width="4"/>
+                    <path onclick="selectPlate('lauk')" class="plate-slice ${activePlateSlice === 'lauk' ? 'active' : ''}" d="M150,150 L254,90 A120,120 0 0,1 254,210 Z" fill="#0284c7" stroke="#fff" stroke-width="4"/>
+                    <path onclick="selectPlate('buah')" class="plate-slice ${activePlateSlice === 'buah' ? 'active' : ''}" d="M150,150 L254,210 A120,120 0 0,1 150,270 Z" fill="#ea580c" stroke="#fff" stroke-width="4"/>
+                    <circle cx="150" cy="150" r="30" fill="#fff" stroke="#e2ece7" stroke-width="2"/>
+                    <text x="150" y="148" text-anchor="middle" font-size="9" font-weight="800" fill="#063d2d">PIRING</text>
+                    <text x="150" y="160" text-anchor="middle" font-size="8" font-weight="700" fill="#64748b">LOKAL</text>
+                    <text x="150" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" pointer-events="none">Sayur 1/3</text>
+                    <text x="92" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" pointer-events="none">Pokok 1/3</text>
+                    <text x="225" y="154" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" pointer-events="none">Lauk 1/6</text>
+                    <text x="190" y="230" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" pointer-events="none">Buah 1/6</text>
+                  </svg>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#f4f8f6] border border-[#e2ece7] space-y-2">
+                  <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full ${PLATE_INFO[activePlateSlice].bg} ${PLATE_INFO[activePlateSlice].color}">Bagian Terpilih</span>
+                  <h4 class="text-sm font-extrabold text-[#063d2d]">${PLATE_INFO[activePlateSlice].title}</h4>
+                  <p class="text-xs text-slate-600"><strong>Contoh lokal:</strong> ${PLATE_INFO[activePlateSlice].desc}</p>
+                  <p class="text-xs font-semibold text-[#057a55]">${PLATE_INFO[activePlateSlice].tip}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+              <div class="card-clean p-4">
+                <p class="text-[11px] font-semibold text-slate-500">Hemat Minggu Ini</p>
+                <p class="font-mono-num text-xl font-extrabold text-[#057a55] mt-1">${formatRp(db.savingsTotal)}</p>
+                <p class="text-[10px] font-semibold text-emerald-600 mt-1">Belanja bahan musiman</p>
+              </div>
+              <div class="card-clean p-4">
+                <p class="text-[11px] font-semibold text-slate-500">Sampah Dicegah</p>
+                <p class="font-mono-num text-xl font-extrabold text-amber-700 mt-1">${formatKg(db.wasteSavedKg)}</p>
+                <p class="text-[10px] font-semibold text-amber-600 mt-1">Sisa kulkas terpakai</p>
+              </div>
+              <div class="card-clean p-4">
+                <p class="text-[11px] font-semibold text-slate-500">Poin Organik Aktif</p>
+                <p class="font-mono-num text-xl font-extrabold text-teal-700 mt-1">${db.points} Poin</p>
+                <p class="text-[10px] font-semibold text-teal-600 mt-1">Siap tukar voucher</p>
+              </div>
+              <div class="card-clean p-4">
+                <p class="text-[11px] font-semibold text-slate-500">Karbon Ditekan</p>
+                <p class="font-mono-num text-xl font-extrabold text-sky-700 mt-1">${formatKg(db.carbonSavedKg)}</p>
+                <p class="text-[10px] font-semibold text-sky-600 mt-1">CO2e pangan dekat</p>
+              </div>
+              <button onclick="navigateTo('kamera')" class="col-span-2 min-h-[46px] rounded-2xl bg-[#057a55] hover:bg-[#046446] text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                ${iconSvg('camera', 'w-4 h-4')}<span>Buka Kamera AI (Kulkas / Piring / Organik)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Peringatan Stok Kulkas Hampir Layu -->
+          <div class="card-clean p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm sm:text-base font-extrabold text-[#063d2d]">Peringatan Stok Kulkas Hampir Layu</h3>
+              <button onclick="menuSubTab='kulkas'; navigateTo('menu');" class="text-xs font-bold text-[#057a55] hover:underline">Kelola Kulkas</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${expiring.map(item => `
+                <div class="p-3.5 rounded-2xl border ${item.daysLeft <= 2 ? 'bg-amber-50/70 border-amber-200' : 'bg-[#f4f8f6] border-[#e2ece7]'} flex flex-col justify-between gap-2.5">
+                  <div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.daysLeft <= 2 ? 'bg-orange-100 text-orange-800' : 'bg-emerald-100 text-emerald-800'}">Sisa ${item.daysLeft} hari</span>
+                    <div class="font-extrabold text-sm text-[#063d2d] mt-1.5">${item.name}</div>
+                    <div class="text-xs text-slate-500">${item.qty}</div>
+                  </div>
+                  <button onclick="rescueFridgeItem('${item.id}')" class="w-full py-2 rounded-xl bg-white border border-[#d6e2dc] hover:bg-[#057a55] hover:text-white text-[#057a55] text-xs font-bold transition">
+                    Selamatkan via AI
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Simulator Bot WhatsApp -->
+          <div class="card-clean overflow-hidden">
+            <div class="bg-[#063d2d] text-white px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-xs font-extrabold">NT</div>
+                <div>
+                  <div class="text-xs font-bold">Simulator Bot WhatsApp NUTRIVA</div>
+                  <div class="text-[10px] text-emerald-200">Balasan otomatis dari data kulkas &amp; menu aktif</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold bg-emerald-400/20 px-2.5 py-0.5 rounded-full">SIMULATOR</span>
+            </div>
+            <div id="wa-chat-body" class="bg-[#efeae2] p-4 space-y-2.5 max-h-60 overflow-y-auto text-xs">
+              ${waMessages.map(m => `
+                <div class="${m.from === 'user' ? 'ml-auto bg-[#dcf8c6]' : 'bg-white'} max-w-[88%] p-3 rounded-2xl shadow-sm whitespace-pre-line text-slate-800">${m.text}</div>
+              `).join('')}
+            </div>
+            <div class="p-3 bg-white border-t border-[#e2ece7] flex flex-wrap gap-2">
+              <button onclick="sendWaQuick('belanja')" class="px-3 py-2 rounded-xl bg-[#f4f8f6] hover:bg-[#e9f3ee] border border-[#e2ece7] text-[11px] font-bold text-[#063d2d]">Kirim Daftar Belanja</button>
+              <button onclick="sendWaQuick('kulkas')" class="px-3 py-2 rounded-xl bg-[#f4f8f6] hover:bg-[#e9f3ee] border border-[#e2ece7] text-[11px] font-bold text-[#063d2d]">Pengingat Kulkas</button>
+              <button onclick="sendWaQuick('menu')" class="px-3 py-2 rounded-xl bg-[#f4f8f6] hover:bg-[#e9f3ee] border border-[#e2ece7] text-[11px] font-bold text-[#063d2d]">Ide Menu Malam Ini</button>
+              <button onclick="sendWaQuick('poin')" class="px-3 py-2 rounded-xl bg-[#f4f8f6] hover:bg-[#e9f3ee] border border-[#e2ece7] text-[11px] font-bold text-[#063d2d]">Cek Poin Organik</button>
+            </div>
+          </div>
+        </div>
+      `;
+        }
+
+        function selectPlate(slice) {
+            activePlateSlice = slice;
+            renderBerandaView(document.getElementById('view-container'));
+        }
+
+        function setWargaMode(mode) {
+            db.wargaMode = mode;
+            saveDb();
+            renderBerandaView(document.getElementById('view-container'));
+            showToast(`Mode diubah ke ${mode === 'kos' ? 'Anak Kos' : mode === 'keluarga' ? 'Keluarga Hemat' : 'Dapur Umum'}.`, 'info');
+        }
+
+        function rescueFridgeItem(id) {
+            const item = db.fridge.find(x => x.id === id);
+            if (!item) return;
+            db.fridge = db.fridge.filter(x => x.id !== id);
+            db.savingsTotal += 12000;
+            db.wasteSavedKg = Number((db.wasteSavedKg + 0.3).toFixed(1));
+            db.carbonSavedKg = Number((db.carbonSavedKg + 0.4).toFixed(1));
+            addLog('Warga', `Menyelamatkan ${item.name} dari kulkas.`);
+            saveDb();
+            renderBerandaView(document.getElementById('view-container'));
+            showToast(`${item.name} berhasil diselamatkan! Hemat Rp12.000 & cegah 0,3 kg sampah.`);
+        }
+
+        function sendWaQuick(type) {
+            const labels = {
+                belanja: 'Kirim Daftar Belanja',
+                kulkas: 'Pengingat Kulkas',
+                menu: 'Ide Menu Malam Ini',
+                poin: 'Cek Poin Organik'
+            };
+            waMessages.push({ from: 'user', text: labels[type] });
+            let reply = '';
+            if (type === 'belanja') {
+                const items = getShoppingList().slice(0, 5);
+                reply = 'Ringkasan Daftar Belanja NUTRIVA:\n' + items.map(i => `- ${i.name} (${formatRp(i.price)}/${i.unit})`).join('\n');
+            } else if (type === 'kulkas') {
+                const u = db.fridge.filter(f => f.daysLeft <= 2);
+                reply = u.length
+                    ? 'Bahan perlu segera dimasak:\n' + u.map(x => `- ${x.name} (sisa ${x.daysLeft} hari)`).join('\n')
+                    : 'Semua bahan kulkas Anda dalam kondisi segar!';
+            } else if (type === 'menu') {
+                reply = 'Saran makan malam hemat: Sup Patin Kelor Bening dengan sepiring kecil Ubi Jalar atau Beras Merah Lokal.';
+            } else {
+                reply = `Saldo Poin Organik Anda saat ini: ${db.points} Poin. Setor kulit sayur atau tulang ikan ke Bank Kompos untuk menambah poin!`;
+            }
+            waMessages.push({ from: 'bot', text: reply });
+            renderBerandaView(document.getElementById('view-container'));
+            const body = document.getElementById('wa-chat-body');
+            if (body) body.scrollTop = body.scrollHeight;
+        }
+
+        // =====================================================================
+        // MODUL B: KAMERA AI MULTI-MODE (RBAC FILTERED)
+        // =====================================================================
+        function renderKameraView(container) {
+            const allowed = ROLE_CONFIG[session.role].cameraModes;
+            if (!allowed.length) {
+                container.innerHTML = `<div class="card-clean p-6 text-center text-sm text-slate-600">Peran Anda tidak memiliki akses kamera.</div>`;
+                return;
+            }
+            if (!allowed.includes(activeCamMode)) activeCamMode = allowed[0];
+
+            const modeMeta = {
+                kulkas: { label: 'Sisa Kulkas', hint: 'Arahkan ke bahan sisa di kulkas untuk resep penyelamat' },
+                piringku: { label: 'Cek Piringku', hint: 'Posisikan piring di tengah bingkai untuk estimasi visual' },
+                organik: { label: 'Setor Organik', hint: 'Pindai sisa dapur organik (kulit sayur, tulang ikan, ampas)' }
+            };
+
+            container.innerHTML = `
+        <div class="space-y-4 view-enter">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex bg-white border border-[#e2ece7] p-1 rounded-2xl gap-1">
+              ${allowed.map(m => `
+                <button onclick="switchCamMode('${m}')" class="px-4 py-2 rounded-xl text-xs font-bold transition min-h-[40px] ${activeCamMode === m ? 'bg-[#057a55] text-white shadow-sm' : 'text-slate-600 hover:bg-[#f4f8f6]'
+                }">${modeMeta[m].label}</button>
+              `).join('')}
+            </div>
+            <span class="text-[11px] font-bold text-[#057a55] bg-[#e9f3ee] px-3 py-1.5 rounded-full">Buffer foto dihapus otomatis</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-6 space-y-3.5">
+              <div class="relative rounded-3xl overflow-hidden bg-[#041d17] aspect-[4/3] border border-[#e2ece7] shadow-md">
+                <video id="cam-video" playsinline autoplay muted class="w-full h-full object-cover hidden"></video>
+                <div id="cam-placeholder" class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white">
+                  <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center mb-3 text-emerald-300">${iconSvg('camera', 'w-7 h-7')}</div>
+                  <p class="font-bold text-sm">${modeMeta[activeCamMode].label}</p>
+                  <p class="text-xs text-emerald-100/80 mt-1 max-w-xs">${modeMeta[activeCamMode].hint}</p>
+                  <button onclick="startCamera()" class="mt-4 px-5 py-2.5 rounded-xl bg-[#057a55] hover:bg-[#046446] text-white text-xs font-bold transition">Aktifkan Kamera</button>
+                </div>
+
+                <!-- Overlay Bingkai -->
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
+                  <div class="w-full h-full border-2 border-dashed ${activeCamMode === 'organik' ? 'border-lime-400/80' : 'border-emerald-400/80'} rounded-2xl relative overflow-hidden">
+                    ${activeCamMode === 'organik' ? '<div class="scan-laser absolute left-0 right-0 h-1 bg-lime-400 shadow-[0_0_10px_#a3e635]"></div>' : ''}
+                  </div>
+                </div>
+
+                <!-- Scanning Loader -->
+                <div id="cam-loading" class="hidden absolute inset-0 bg-[#041d17]/80 backdrop-blur-sm flex flex-col items-center justify-center text-white text-center p-5">
+                  <div class="w-10 h-10 rounded-full border-4 border-emerald-400/30 border-t-emerald-400 animate-spin mb-3"></div>
+                  <p class="text-xs font-bold">Menganalisis gambar sementara...</p>
+                  <p class="text-[10px] text-emerald-200 mt-1">Data foto langsung dibersihkan setelah analisis.</p>
+                </div>
+              </div>
+
+              <!-- Kontrol Kamera -->
+              <div class="card-clean p-3 flex items-center justify-between gap-2">
+                <label class="min-h-[44px] px-3.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+                  <span>Galeri</span>
+                  <input type="file" accept="image/*" capture="environment" onchange="handleCamUpload(event)" class="hidden" />
+                </label>
+                <button onclick="captureCamFrame()" class="w-14 h-14 rounded-full bg-[#057a55] hover:bg-[#046446] text-white border-4 border-[#e9f3ee] shadow-md flex items-center justify-center active:scale-95 transition">
+                  ${iconSvg('camera', 'w-6 h-6')}
+                </button>
+                <div class="flex gap-1.5">
+                  <button id="btn-cam-torch" onclick="toggleCamTorch()" disabled class="min-h-[44px] px-3 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-bold text-slate-600 disabled:opacity-40">Senter</button>
+                  <button onclick="flipCam()" class="min-h-[44px] px-3 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-bold text-slate-600">Balik</button>
+                </div>
+              </div>
+
+              <!-- Tombol Demo Instan -->
+              <div class="space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Simulasi Demo Instan</p>
+                <div class="flex flex-wrap gap-2">
+                  ${allowed.includes('kulkas') ? `<button onclick="runCamAnalysis('kulkas', null)" class="px-3 py-2 rounded-xl bg-white border border-[#e2ece7] hover:border-[#057a55] text-xs font-bold text-[#063d2d]">Demo Kulkas: Bayam Layu &amp; Tempe</button>` : ''}
+                  ${allowed.includes('piringku') ? `<button onclick="runCamAnalysis('piringku', null)" class="px-3 py-2 rounded-xl bg-white border border-[#e2ece7] hover:border-[#057a55] text-xs font-bold text-[#063d2d]">Demo Piringku: Nasi Ubi + Ikan Gabus</button>` : ''}
+                  ${allowed.includes('organik') ? `<button onclick="runCamAnalysis('organik', null)" class="px-3 py-2 rounded-xl bg-white border border-[#e2ece7] hover:border-[#057a55] text-xs font-bold text-[#063d2d]">Demo Organik: 1.8 kg Kulit Sayur &amp; Tulang Ikan</button>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Hasil -->
+            <div id="cam-result-box" class="lg:col-span-6 card-clean p-5">
+              <div class="text-center py-8 space-y-2">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-[#e9f3ee] text-[#057a55] flex items-center justify-center">${iconSvg('camera', 'w-6 h-6')}</div>
+                <h3 class="text-sm font-extrabold text-[#063d2d]">Hasil Analisis AI</h3>
+                <p class="text-xs text-slate-500">Aktifkan kamera, unggah foto dari galeri, atau klik tombol Simulasi Demo Instan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+        }
+
+        function switchCamMode(mode) {
+            if (!canUseCameraMode(session.role, mode)) {
+                showToast('Mode kamera ini tidak termasuk izin peran Anda.', 'error');
+                return;
+            }
+            activeCamMode = mode;
+            renderKameraView(document.getElementById('view-container'));
+        }
+
+        async function startCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Kamera tidak tersedia. Gunakan Galeri atau Simulasi Demo.', 'info');
+                return;
+            }
+            try {
+                stopCamera();
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: currentFacing } }, audio: false });
+                const v = document.getElementById('cam-video');
+                v.srcObject = cameraStream;
+                v.classList.remove('hidden');
+                document.getElementById('cam-placeholder').classList.add('hidden');
+                const track = cameraStream.getVideoTracks()[0];
+                const caps = track.getCapabilities ? track.getCapabilities() : {};
+                document.getElementById('btn-cam-torch').disabled = !caps.torch;
+            } catch {
+                showToast('Izin kamera ditolak. Silakan gunakan Galeri atau Simulasi Demo.', 'info');
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+            torchOn = false;
+        }
+
+        function flipCam() {
+            currentFacing = currentFacing === 'environment' ? 'user' : 'environment';
+            if (cameraStream) startCamera();
+        }
+
+        async function toggleCamTorch() {
+            if (!cameraStream) return;
+            try {
+                torchOn = !torchOn;
+                await cameraStream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] });
+            } catch { }
+        }
+
+        function captureCamFrame() {
+            const v = document.getElementById('cam-video');
+            if (!cameraStream || v.classList.contains('hidden')) {
+                runCamAnalysis(activeCamMode, null);
+                return;
+            }
+            const c = document.getElementById('capture-canvas');
+            c.width = v.videoWidth || 640;
+            c.height = v.videoHeight || 480;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(v, 0, 0, c.width, c.height);
+            const b64 = c.toDataURL('image/jpeg', 0.7).split(',')[1];
+            ctx.clearRect(0, 0, c.width, c.height);
+            runCamAnalysis(activeCamMode, b64);
+        }
+
+        function handleCamUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const b64 = String(reader.result).split(',')[1];
+                runCamAnalysis(activeCamMode, b64);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function runCamAnalysis(mode, b64) {
+            if (!canUseCameraMode(session.role, mode)) return;
+            activeCamMode = mode;
+            const loader = document.getElementById('cam-loading');
+            if (loader) loader.classList.remove('hidden');
+
+            let apiText = null;
+            const savedKey = localStorage.getItem(API_KEY_STORAGE);
+            if (b64 && savedKey) {
+                try {
+                    const prompt = mode === 'kulkas'
+                        ? 'Identifikasi singkat bahan makanan lokal Indonesia dalam foto dan saran resep hemat.'
+                        : mode === 'piringku'
+                            ? 'Evaluasi singkat proporsi Isi Piringku secara ramah tanpa hitung kalori kaku.'
+                            : 'Identifikasi jenis sisa dapur organik untuk kompos/BSF.';
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(savedKey)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }] })
+                    });
+                    if (res.ok) {
+                        const j = await res.json();
+                        apiText = j?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+                    }
+                } catch { }
+            }
+            b64 = null; // Release temporary buffer
+
+            setTimeout(() => {
+                if (loader) loader.classList.add('hidden');
+                const box = document.getElementById('cam-result-box');
+                if (!box) return;
+                const priv = `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-[#e9f3ee] text-[#057a55] px-2.5 py-1 rounded-full">${iconSvg('check', 'w-3 h-3')} Foto sementara dibersihkan otomatis</span>`;
+                if (mode === 'kulkas') {
+                    box.innerHTML = `
+            <div class="space-y-3.5">
+              ${priv}
+              <h3 class="text-base font-extrabold text-[#063d2d]">Terdeteksi: Bayam Lokal &amp; Tempe</h3>
+              <p class="text-xs text-slate-600">${apiText || 'Bayam terlihat mulai layu (sisa 1 hari) dan Tempe masih segar (sisa 3 hari). Rekomendasi: segera buat Tumis Bayam Tempe Bawang Putih atau Sayur Bening Bayam.'}</p>
+              <div class="p-3.5 rounded-2xl bg-[#f4f8f6] border border-[#e2ece7] space-y-1">
+                <div class="text-xs font-extrabold text-[#063d2d]">Resep Penyelamat: Tumis Bayam Tempe Gurih</div>
+                <div class="text-[11px] text-slate-500">Waktu masak 12 menit · Hemat Rp12.000 · Cegah 0,35 kg sampah</div>
+              </div>
+              <button onclick="addCamIngredientToFridge()" class="w-full py-3 rounded-xl bg-[#057a55] text-white text-xs font-bold">Tambahkan ke Kulkas &amp; Catat Penghematan</button>
+            </div>
+          `;
+                } else if (mode === 'piringku') {
+                    box.innerHTML = `
+            <div class="space-y-3.5">
+              ${priv}
+              <h3 class="text-base font-extrabold text-[#063d2d]">Estimasi Visual: Nasi Ubi + Ikan Gabus</h3>
+              <p class="text-xs text-slate-600">${apiText || 'Proporsi protein lokal sangat baik. Tambahkan sedikit sayur hijau (daun kelor atau kangkung) agar mendekati standar Isi Piringku.'}</p>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between font-bold"><span>Sayuran Lokal</span><span class="font-mono-num text-amber-700">25% (Target 33%)</span></div>
+                <div class="h-2 bg-slate-100 rounded-full"><div class="h-full bg-[#057a55] rounded-full" style="width:25%"></div></div>
+                <div class="flex justify-between font-bold"><span>Pokok (Ubi &amp; Beras)</span><span class="font-mono-num text-[#057a55]">35% (Target 33%)</span></div>
+                <div class="h-2 bg-slate-100 rounded-full"><div class="h-full bg-amber-500 rounded-full" style="width:35%"></div></div>
+                <div class="flex justify-between font-bold"><span>Lauk (Ikan Gabus)</span><span class="font-mono-num text-sky-700">25% (Target 17%)</span></div>
+                <div class="h-2 bg-slate-100 rounded-full"><div class="h-full bg-sky-500 rounded-full" style="width:25%"></div></div>
+              </div>
+              <p class="text-[11px] text-slate-500 pt-2 border-t border-[#e2ece7]">Catatan: Estimasi kamera 2D bersifat perkiraan visual tangan/piring, bukan timbangan laboratorium.</p>
+            </div>
+          `;
+                } else {
+                    const isOperator = session.role === 'kompos' || session.role === 'admin';
+                    box.innerHTML = `
+            <div class="space-y-3.5">
+              ${priv}
+              <h3 class="text-base font-extrabold text-[#063d2d]">Deteksi: 1,8 kg Kulit Sayur &amp; Tulang Ikan</h3>
+              <p class="text-xs text-slate-600">${apiText || 'Sisa dapur organik terpilah cocok untuk pakan Maggot BSF dan kompos. Estimasi nilai: +180 Poin.'}</p>
+              <button onclick="submitOrganicFromCamera(${isOperator})" class="w-full py-3 rounded-xl bg-[#057a55] text-white text-xs font-bold">
+                ${isOperator ? 'Verifikasi Langsung &amp; Tambah 180 Poin' : 'Ajukan Tiket Setor ke Bank Kompos'}
+              </button>
+            </div>
+          `;
+                }
+            }, 650);
+        }
+
+        function addCamIngredientToFridge() {
+            db.fridge.unshift({ id: 'bayam_lokal', name: 'Bayam Lokal', qty: '1 ikat (Scan AI)', daysLeft: 1 });
+            db.savingsTotal += 12000;
+            saveDb();
+            showToast('Bahan ditambahkan ke kulkas & penghematan dicatat.');
+        }
+
+        function submitOrganicFromCamera(directVerify) {
+            if (directVerify) {
+                db.points += 180;
+                db.organicProcessedKg = Number((db.organicProcessedKg + 1.8).toFixed(1));
+                db.organicHistory.unshift({ id: 'OR-' + Math.floor(100 + Math.random() * 899), type: 'Kulit Sayur & Tulang Ikan', kg: 1.8, points: 180, status: 'Terverifikasi', date: 'Hari ini' });
+                addLog('Operator Kompos', 'Memverifikasi setoran organik 1,8 kg via Kamera AI (+180 poin).');
+                saveDb();
+                showToast('Setoran organik diverifikasi! +180 poin masuk ke dompet Warga.');
+            } else {
+                db.organicTickets.unshift({ id: 'TK-' + Math.floor(200 + Math.random() * 799), source: 'Warga (Scan AI)', type: 'Kulit Sayur & Tulang Ikan', kg: 1.8, points: 180, status: 'Menunggu Verifikasi', date: 'Hari ini' });
+                addLog('Warga', 'Mengajukan tiket setor organik 1,8 kg via Kamera AI.');
+                saveDb();
+                showToast('Tiket setor organik terkirim! Menunggu verifikasi Operator Bank Kompos.');
+            }
+        }
+
+        // =====================================================================
+        // MODUL C: MENU, BELANJA, KULKAS & BANK DATA PANGAN (LAYER 1 & 2)
+        // =====================================================================
+        function generateMealPlan(silent = false) {
+            const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+            db.mealPlan = days.map((day, idx) => ({
+                day,
+                pagi: MEAL_TEMPLATES[(idx * 2) % MEAL_TEMPLATES.length],
+                siang: MEAL_TEMPLATES[(idx * 2 + 3) % MEAL_TEMPLATES.length],
+                malam: MEAL_TEMPLATES[(idx * 2 + 5) % MEAL_TEMPLATES.length]
+            }));
+            saveDb();
+            if (!silent) showToast('Menu 7 hari berhasil dioptimasi ulang berdasarkan harga terbaru BUMDes!');
+        }
+
+        function getShoppingList() {
+            const mult = session?.role === 'dapur' ? db.dapurPortions : (db.wargaMode === 'keluarga' ? 4 : 1);
+            const map = new Map();
+            db.mealPlan.forEach(d => {
+                [d.pagi, d.siang, d.malam].forEach(m => {
+                    m.ids.forEach(id => {
+                        const c = db.commodities.find(x => x.id === id);
+                        if (!c) return;
+                        const prev = map.get(id) || { ...c, qtyKg: 0 };
+                        prev.qtyKg = Number((prev.qtyKg + 0.15 * mult).toFixed(1));
+                        map.set(id, prev);
+                    });
+                });
+            });
+            return Array.from(map.values());
+        }
+
+        function renderMenuView(container) {
+            const isDapur = session.role === 'dapur';
+            const mult = isDapur ? db.dapurPortions : 1;
+            const estTotal = db.mealPlan.reduce((s, d) => s + (d.pagi.costBase + d.siang.costBase + d.malam.costBase) * mult, 0);
+
+            container.innerHTML = `
+        <div class="space-y-4 view-enter">
+          ${isDapur ? `
+            <div class="card-clean p-4 bg-amber-50/70 border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold text-amber-900">Mode Terkunci: Operasional Dapur Umum</div>
+                <p class="text-[11px] text-amber-800">Pilih skala porsi massal. Data otomatis menyuplai sinyal permintaan anonim ke dasbor BUMDes.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${[20, 50, 100, 150, 200].map(p => `
+                  <button onclick="db.dapurPortions=${p};addLog('Dapur Umum','Mengubah skala porsi massal menjadi ${p} porsi.');saveDb();renderMenuView(document.getElementById('view-container'));"
+                          class="px-3 py-1.5 rounded-xl text-xs font-mono-num font-bold ${db.dapurPortions === p ? 'bg-[#057a55] text-white' : 'bg-white border border-amber-300 text-amber-900'}">${p}</button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Sub-tabs -->
+          <div class="inline-flex bg-white border border-[#e2ece7] p-1 rounded-2xl gap-1 overflow-x-auto no-scrollbar max-w-full">
+            ${['jadwal', 'belanja', 'kulkas', 'tkpi'].map(t => {
+                const label = t === 'jadwal' ? 'Menu 7 Hari' : t === 'belanja' ? 'Daftar Belanja' : t === 'kulkas' ? (isDapur ? 'Stok Bahan Dapur' : 'Stok Kulkas') : 'Bank Data Pangan';
+                return `<button onclick="menuSubTab='${t}';renderMenuView(document.getElementById('view-container'));" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap min-h-[38px] ${menuSubTab === t ? 'bg-[#057a55] text-white' : 'text-slate-600 hover:bg-[#f4f8f6]'}">${label}</button>`;
+            }).join('')}
+          </div>
+
+          <div id="menu-sub-content"></div>
+        </div>
+      `;
+
+            const sub = document.getElementById('menu-sub-content');
+            if (menuSubTab === 'jadwal') {
+                sub.innerHTML = `
+          <div class="card-clean p-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1">
+              <label class="text-xs font-bold text-[#063d2d] flex justify-between">
+                <span>Prioritas Optimasi AI</span>
+                <span class="text-[#057a55]">${db.prioritySlider < 35 ? 'Hemat Ekstrem' : db.prioritySlider > 65 ? 'Bahan Lokal Dekat' : 'Seimbang Gizi & Hemat'}</span>
+              </label>
+              <input type="range" min="0" max="100" value="${db.prioritySlider}" oninput="db.prioritySlider=Number(this.value);saveDb();" class="w-full mt-1.5 accent-[#057a55]">
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-[10px] font-bold text-slate-400 uppercase">Estimasi 7 Hari</div>
+                <div class="font-mono-num text-sm font-extrabold text-[#057a55]">${formatRp(estTotal)}</div>
+              </div>
+              <button onclick="generateMealPlan();renderMenuView(document.getElementById('view-container'));" class="px-4 py-2.5 rounded-xl bg-[#057a55] text-white text-xs font-bold shrink-0">Optimasi Ulang AI</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+            ${db.mealPlan.map(d => `
+              <div class="card-clean p-4 space-y-2">
+                <div class="font-extrabold text-sm text-[#063d2d] border-b border-[#e2ece7] pb-1.5">${d.day}</div>
+                ${['pagi', 'siang', 'malam'].map(s => `
+                  <div class="p-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7]">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">${s}</div>
+                    <div class="text-xs font-bold text-slate-800">${d[s].title}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+            } else if (menuSubTab === 'belanja') {
+                const items = getShoppingList();
+                const total = items.reduce((s, i) => s + i.qtyKg * i.price, 0);
+                sub.innerHTML = `
+          <div class="card-clean p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e2ece7]">
+              <div>
+                <h3 class="text-sm font-extrabold text-[#063d2d]">Daftar Belanja Terkalkulasi (${isDapur ? db.dapurPortions + ' Porsi' : 'Mingguan'})</h3>
+                <p class="text-[11px] text-slate-500">Harga langsung tersinkronisasi dari update Mitra BUMDes.</p>
+              </div>
+              <button onclick="copyListText()" class="px-3.5 py-2 rounded-xl bg-[#e9f3ee] text-[#057a55] text-xs font-bold">Salin Daftar</button>
+            </div>
+            <div class="divide-y divide-[#e2ece7] mt-1">
+              ${items.map(i => `
+                <label class="flex items-center justify-between py-2.5 cursor-pointer text-xs">
+                  <span class="flex items-center gap-2.5">
+                    <input type="checkbox" ${db.shoppingChecked[i.id] ? 'checked' : ''} onchange="db.shoppingChecked['${i.id}']=this.checked;saveDb();" class="w-4 h-4 accent-[#057a55]">
+                    <span><strong class="text-slate-800">${i.name}</strong> <span class="text-slate-400">(${formatKg(i.qtyKg)})</span></span>
+                  </span>
+                  <span class="font-mono-num font-bold text-[#057a55]">${formatRp(i.qtyKg * i.price)}</span>
+                </label>
+              `).join('')}
+            </div>
+            <div class="mt-3 pt-3 border-t border-[#e2ece7] flex justify-between items-center">
+              <span class="text-xs font-bold text-slate-600">Estimasi Total Belanja</span>
+              <span class="font-mono-num text-lg font-extrabold text-[#057a55]">${formatRp(total)}</span>
+            </div>
+          </div>
+        `;
+            } else if (menuSubTab === 'kulkas') {
+                sub.innerHTML = `
+          <div class="card-clean p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-[#063d2d]">${isDapur ? 'Stok Bahan Dapur' : 'Stok Kulkas Virtual'}</h3>
+              <button onclick="openAddFridgeModal()" class="px-3.5 py-2 rounded-xl bg-[#057a55] text-white text-xs font-bold">+ Tambah Bahan</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${db.fridge.map(f => `
+                <div class="p-3.5 rounded-2xl border ${f.daysLeft <= 2 ? 'bg-amber-50 border-amber-200' : 'bg-[#f4f8f6] border-[#e2ece7]'} flex items-center justify-between">
+                  <div>
+                    <div class="font-bold text-xs text-[#063d2d]">${f.name}</div>
+                    <div class="text-[11px] text-slate-500">${f.qty} · Sisa <strong>${f.daysLeft} hari</strong></div>
+                  </div>
+                  <button onclick="db.fridge=db.fridge.filter(x=>x.id!=='${f.id}');saveDb();renderMenuView(document.getElementById('view-container'));" class="px-2.5 py-1.5 rounded-lg bg-white text-[11px] font-bold text-rose-600 border border-rose-100">Hapus</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+            } else {
+                sub.innerHTML = `
+          <div class="card-clean p-4 mb-3">
+            <input id="tkpi-search" oninput="filterTkpiTable()" placeholder="Cari ikan gabus, kelor, tempe, ubi..." class="w-full px-4 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#057a55]/30">
+          </div>
+          <div class="card-clean overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#f4f8f6] text-slate-500 text-[10px] uppercase">
+                  <tr><th class="px-4 py-3">Komoditas</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Harga / kg</th><th class="px-4 py-3">Musim</th><th class="px-4 py-3">Protein</th><th class="px-4 py-3">Karbon</th></tr>
+                </thead>
+                <tbody id="tkpi-tbody" class="divide-y divide-[#e2ece7]">
+                  ${renderTkpiRows(db.commodities)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+            }
+        }
+
+        function renderTkpiRows(list) {
+            return list.map(c => `
+        <tr>
+          <td class="px-4 py-3 font-bold text-[#063d2d]">${c.name}<div class="text-[10px] font-normal text-slate-400">${c.updatedBy === 'Mitra BUMDes' ? 'Diperbarui oleh Mitra BUMDes' : c.sku}</div></td>
+          <td class="px-4 py-3">${c.category}</td>
+          <td class="px-4 py-3 font-mono-num font-bold text-[#057a55]">${formatRp(c.price)}</td>
+          <td class="px-4 py-3"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${c.inSeason ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${c.inSeason ? 'Panen' : 'Normal'}</span></td>
+          <td class="px-4 py-3 font-mono-num">${c.protein}g</td>
+          <td class="px-4 py-3 font-mono-num">${c.carbon} kg</td>
+        </tr>
+      `).join('');
+        }
+
+        function filterTkpiTable() {
+            const q = (document.getElementById('tkpi-search')?.value || '').toLowerCase();
+            const rows = db.commodities.filter(c => c.name.toLowerCase().includes(q) || c.category.toLowerCase().includes(q));
+            document.getElementById('tkpi-tbody').innerHTML = renderTkpiRows(rows);
+        }
+
+        function copyListText() {
+            const items = getShoppingList();
+            const txt = items.map(i => `- ${i.name}: ${formatKg(i.qtyKg)} (${formatRp(i.qtyKg * i.price)})`).join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Daftar belanja disalin ke clipboard!');
+        }
+
+        function openAddFridgeModal() {
+            openModal(`
+        <h3 class="text-base font-extrabold text-[#063d2d] mb-3">Tambah Bahan ke Kulkas</h3>
+        <form onsubmit="submitNewFridge(event)" class="space-y-3">
+          <select id="mf-id" class="w-full px-3 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-bold">
+            ${db.commodities.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+          </select>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="mf-qty" value="1 porsi" required class="px-3 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs">
+            <input id="mf-days" type="number" min="1" max="14" value="3" required class="px-3 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-mono-num">
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#057a55] text-white text-xs font-bold">Simpan Bahan</button>
+        </form>
+      `);
+        }
+
+        function submitNewFridge(e) {
+            e.preventDefault();
+            const id = document.getElementById('mf-id').value;
+            const c = db.commodities.find(x => x.id === id);
+            if (c) {
+                db.fridge.unshift({ id: c.id, name: c.name, qty: document.getElementById('mf-qty').value, daysLeft: Number(document.getElementById('mf-days').value) });
+                saveDb();
+                closeModal();
+                renderMenuView(document.getElementById('view-container'));
+                showToast(`${c.name} ditambahkan ke kulkas.`);
+            }
+        }
+
+        // =====================================================================
+        // MODUL D: WA DAPUR UMUM
+        // =====================================================================
+        function renderWaDapurView(container) {
+            const items = getShoppingList().slice(0, 6);
+            const total = items.reduce((s, i) => s + i.qtyKg * i.price, 0);
+            container.innerHTML = `
+        <div class="space-y-4 view-enter">
+          <div class="card-clean p-5">
+            <h3 class="text-base font-extrabold text-[#063d2d]">Broadcast Bot WhatsApp Dapur Umum (${db.dapurPortions} Porsi)</h3>
+            <p class="text-xs text-slate-500 mt-1">Kirim daftar belanja partai besar langsung ke tim belanja lapangan.</p>
+            <div class="mt-4 p-4 rounded-2xl bg-[#efeae2] font-mono-num text-xs text-slate-800 whitespace-pre-line">${items.map(i => `- ${i.name}: ${formatKg(i.qtyKg)} (${formatRp(i.qtyKg * i.price)})`).join('\n')}\n\nEstimasi Subtotal: ${formatRp(total)}</div>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button onclick="copyListText()" class="px-4 py-2.5 rounded-xl bg-[#057a55] text-white text-xs font-bold">Salin Broadcast</button>
+              <button onclick="showToast('Ringkasan anggaran dapur berhasil dikirim ke simulator WA!')" class="px-4 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-bold text-[#063d2d]">Simulasikan Kirim WA</button>
+            </div>
+          </div>
+        </div>
+      `;
+        }
+
+        // =====================================================================
+        // MODUL E: POIN ORGANIK (WARGA & ADMIN)
+        // =====================================================================
+        function renderPoinView(container) {
+            container.innerHTML = `
+        <div class="space-y-5 view-enter">
+          <div class="rounded-3xl bg-gradient-to-r from-[#041d17] to-[#057a55] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="text-xs font-semibold text-emerald-200">Saldo Poin Organik Aktif</p>
+              <p class="font-mono-num text-3xl font-extrabold mt-1">${db.points} Poin</p>
+              <p class="text-xs text-emerald-100/90 mt-1">Terhubung langsung dengan verifikasi Operator Bank Kompos / BSF.</p>
+            </div>
+            <button onclick="activeCamMode='organik'; navigateTo('kamera');" class="px-5 py-3 rounded-xl bg-white text-[#063d2d] text-xs font-extrabold shrink-0">Scan Setor Organik</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 space-y-3">
+              <h3 class="text-sm font-extrabold text-[#063d2d]">Katalog Voucher Pangan Lokal</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${VOUCHER_CATALOG.map(v => `
+                  <div class="card-clean p-4 flex flex-col justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-extrabold text-[#063d2d]">${v.title}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${v.partner}</div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-[#e2ece7]">
+                      <span class="font-mono-num text-sm font-extrabold text-[#057a55]">${v.points} Poin</span>
+                      <button onclick="redeemVoucher('${v.id}')" class="px-3.5 py-2 rounded-xl bg-[#057a55] hover:bg-[#046446] text-white text-xs font-bold">Tukar Poin</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-3">
+              <h3 class="text-sm font-extrabold text-[#063d2d]">Voucher Anda</h3>
+              <div class="card-clean p-4 space-y-2.5">
+                ${db.vouchers.map(v => `
+                  <div class="p-3 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-[#063d2d]">${v.title}</div>
+                      <div class="font-mono-num text-[11px] font-bold text-[#057a55]">${v.code}</div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${v.status === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${v.status}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+        }
+
+        function redeemVoucher(id) {
+            const v = VOUCHER_CATALOG.find(x => x.id === id);
+            if (!v) return;
+            if (db.points < v.points) {
+                showToast('Saldo poin organik belum mencukupi.', 'error');
+                return;
+            }
+            db.points -= v.points;
+            const code = 'NTV-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+            db.vouchers.unshift({ code, title: v.title, partner: v.partner, points: v.points, status: 'Menunggu Konfirmasi', date: 'Hari ini' });
+            addLog('Warga', `Menukar voucher ${code} (${v.points} poin).`);
+            saveDb();
+            renderPoinView(document.getElementById('view-container'));
+            showToast(`Voucher ${code} dibuat! Tunjukkan ke Operator Bank Kompos.`);
+        }
+
+        // =====================================================================
+        // MODUL F: PETANI / BUMDES & KATALOG SUPLAI
+        // =====================================================================
+        function renderPetaniView(container) {
+            const inSeasonCount = db.commodities.filter(c => c.inSeason).length;
+            const totalDemand = getShoppingList().reduce((s, i) => s + i.qtyKg, 0);
+
+            container.innerHTML = `
+        <div class="space-y-5 view-enter">
+          <div class="p-3.5 rounded-2xl bg-[#e9f3ee] border border-[#057a55]/20 text-xs font-bold text-[#063d2d] flex items-center gap-2">
+            ${iconSvg('shield', 'w-4 h-4 text-[#057a55]')}<span>Data Permintaan Anonim (Tanpa Identitas atau Foto Warga)</span>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Total Permintaan Aktif</div><div class="font-mono-num text-xl font-extrabold text-[#057a55] mt-1">${formatKg(totalDemand)}</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Komoditas Paling Dicari</div><div class="text-sm font-extrabold text-[#063d2d] mt-1">Ikan Patin &amp; Kelor</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Dapur Terhubung</div><div class="font-mono-num text-xl font-extrabold text-sky-700 mt-1">18 Dapur</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Sedang Musim Panen</div><div class="font-mono-num text-xl font-extrabold text-amber-700 mt-1">${inSeasonCount} Item</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 card-clean p-5">
+              <h3 class="text-sm font-extrabold text-[#063d2d] mb-3">Top 8 Komoditas Paling Dibutuhkan Minggu Ini</h3>
+              <div class="h-64 relative"><canvas id="chart-bumdes-bar"></canvas></div>
+            </div>
+            <div class="lg:col-span-5 card-clean p-5 space-y-3">
+              <h3 class="text-sm font-extrabold text-[#063d2d]">Live Update Harga, Musim &amp; Stok</h3>
+              <form onsubmit="submitBumdesUpdate(event)" class="space-y-3">
+                <select id="bm-id" class="w-full px-3 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-bold">
+                  ${db.commodities.map(c => `<option value="${c.id}">${c.name} (${formatRp(c.price)}/kg)</option>`).join('')}
+                </select>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input id="bm-price" type="number" min="1000" step="500" placeholder="Harga Rp/kg" required class="px-3 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-mono-num font-bold">
+                  <input id="bm-stock" type="number" min="0" step="1" placeholder="Stok (kg)" required class="px-3 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-mono-num font-bold">
+                </div>
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input id="bm-season" type="checkbox" class="w-4 h-4 accent-[#057a55]"> Tandai "Sedang Musim Panen"
+                </label>
+                <button type="submit" class="w-full py-3 rounded-xl bg-[#057a55] hover:bg-[#046446] text-white text-xs font-bold">Perbarui ke Cloud Layer 1</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+
+            const items = getShoppingList().sort((a, b) => b.qtyKg - a.qtyKg).slice(0, 8);
+            const ctx = document.getElementById('chart-bumdes-bar');
+            if (ctx) {
+                chartInstances.bumdesBar = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: items.map(i => i.name),
+                        datasets: [{ label: 'Kebutuhan (kg)', data: items.map(i => i.qtyKg), backgroundColor: '#057a55', borderRadius: 8 }]
+                    },
+                    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+        }
+
+        function submitBumdesUpdate(e) {
+            e.preventDefault();
+            const id = document.getElementById('bm-id').value;
+            const price = Number(document.getElementById('bm-price').value);
+            const stock = Number(document.getElementById('bm-stock').value);
+            const season = document.getElementById('bm-season').checked;
+            const c = db.commodities.find(x => x.id === id);
+            if (c) {
+                c.price = price;
+                c.stockKg = stock;
+                c.inSeason = season;
+                c.updatedBy = 'Mitra BUMDes';
+                c.updatedAt = 'Baru saja';
+                addLog('Mitra BUMDes', `Memperbarui ${c.name} ke ${formatRp(price)}/kg (Stok ${stock} kg).`);
+                saveDb();
+                renderPetaniView(document.getElementById('view-container'));
+                showToast(`${c.name} diperbarui ke Cloud Layer 1! Harga di menu Warga & Dapur ikut berubah.`);
+            }
+        }
+
+        function renderKatalogSuplaiView(container) {
+            container.innerHTML = `
+        <div class="card-clean overflow-hidden view-enter">
+          <div class="p-4 border-b border-[#e2ece7]">
+            <h3 class="text-sm font-extrabold text-[#063d2d]">Katalog Suplai BUMDes (19 Komoditas Lokal)</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#f4f8f6] text-slate-500 text-[10px] uppercase">
+                <tr><th class="px-4 py-3">SKU</th><th class="px-4 py-3">Komoditas</th><th class="px-4 py-3">Harga / kg</th><th class="px-4 py-3">Stok</th><th class="px-4 py-3">Jarak</th><th class="px-4 py-3">Musim</th></tr>
+              </thead>
+              <tbody class="divide-y divide-[#e2ece7]">
+                ${db.commodities.map(c => `
+                  <tr>
+                    <td class="px-4 py-3 font-mono-num text-slate-500">${c.sku}</td>
+                    <td class="px-4 py-3 font-bold text-[#063d2d]">${c.name}</td>
+                    <td class="px-4 py-3 font-mono-num font-bold text-[#057a55]">${formatRp(c.price)}</td>
+                    <td class="px-4 py-3 font-mono-num">${c.stockKg} kg</td>
+                    <td class="px-4 py-3 font-mono-num">${c.distanceKm} km</td>
+                    <td class="px-4 py-3"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${c.inSeason ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${c.inSeason ? 'Panen' : 'Normal'}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+        }
+
+        // =====================================================================
+        // MODUL G: OPERATOR BANK KOMPOS / BSF
+        // =====================================================================
+        function renderKomposView(container) {
+            const pendingVouchers = db.vouchers.filter(v => v.status === 'Menunggu Konfirmasi').length;
+            container.innerHTML = `
+        <div class="space-y-5 view-enter">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Organik Terolah</div><div class="font-mono-num text-xl font-extrabold text-[#057a55] mt-1">${formatKg(db.organicProcessedKg)}</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Poin Aktif Warga</div><div class="font-mono-num text-xl font-extrabold text-teal-700 mt-1">${db.points} Poin</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Voucher Menunggu</div><div class="font-mono-num text-xl font-extrabold text-amber-700 mt-1">${pendingVouchers}</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Konversi Pakan BSF</div><div class="font-mono-num text-xl font-extrabold text-lime-700 mt-1">${formatKg(db.organicProcessedKg * 0.28)}</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Form Verifikasi Setoran -->
+            <div class="lg:col-span-5 card-clean p-5 space-y-3">
+              <h3 class="text-sm font-extrabold text-[#063d2d]">Catat &amp; Verifikasi Setoran Organik</h3>
+              <form onsubmit="submitOperatorDeposit(event)" class="space-y-3">
+                <select id="op-type" class="w-full px-3 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-bold">
+                  <option>Kulit Sayur</option><option>Tulang Ikan</option><option>Ampas Tahu/Tempe</option><option>Sisa Nasi</option>
+                </select>
+                <input id="op-kg" type="number" step="0.1" min="0.2" value="1.5" required class="w-full px-3 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-mono-num font-bold" placeholder="Berat (kg)">
+                <button type="submit" class="w-full py-3 rounded-xl bg-[#057a55] text-white text-xs font-bold">Verifikasi &amp; Tambah Poin (100/kg)</button>
+              </form>
+            </div>
+
+            <!-- Konfirmasi Voucher -->
+            <div class="lg:col-span-7 card-clean p-5 space-y-3">
+              <h3 class="text-sm font-extrabold text-[#063d2d]">Verifikasi &amp; Pencairan Voucher Pangan</h3>
+              <div class="space-y-2.5">
+                ${db.vouchers.map(v => `
+                  <div class="p-3.5 rounded-2xl bg-[#f4f8f6] border border-[#e2ece7] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div>
+                      <div class="font-mono-num text-xs font-extrabold text-[#057a55]">${v.code}</div>
+                      <div class="text-xs font-bold text-[#063d2d]">${v.title}</div>
+                    </div>
+                    ${v.status === 'Terverifikasi'
+                    ? `<span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Terverifikasi</span>`
+                    : `<button onclick="verifyVoucher('${v.code}')" class="px-3.5 py-2 rounded-xl bg-[#057a55] text-white text-xs font-bold">Konfirmasi / Cairkan Voucher</button>`}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+        }
+
+        function submitOperatorDeposit(e) {
+            e.preventDefault();
+            const type = document.getElementById('op-type').value;
+            const kg = Number(document.getElementById('op-kg').value);
+            const pts = Math.round(kg * 100);
+            db.points += pts;
+            db.organicProcessedKg = Number((db.organicProcessedKg + kg).toFixed(1));
+            db.organicHistory.unshift({ id: 'OR-' + Math.floor(100 + Math.random() * 899), type, kg, points: pts, status: 'Terverifikasi', date: 'Hari ini' });
+            addLog('Operator Kompos', `Verifikasi ${formatKg(kg)} ${type} (+${pts} poin).`);
+            saveDb();
+            renderKomposView(document.getElementById('view-container'));
+            showToast(`Setoran ${formatKg(kg)} terverifikasi! +${pts} poin masuk ke Warga.`);
+        }
+
+        function verifyVoucher(code) {
+            const v = db.vouchers.find(x => x.code === code);
+            if (!v) return;
+            v.status = 'Terverifikasi';
+            addLog('Operator Kompos', `Mencairkan voucher ${code}.`);
+            saveDb();
+            renderKomposView(document.getElementById('view-container'));
+            showToast(`Voucher ${code} berhasil dikonfirmasi!`);
+        }
+
+        // =====================================================================
+        // MODUL H: AUDITOR (100% BACA-SAJA)
+        // =====================================================================
+        function renderAuditView(container) {
+            container.innerHTML = `
+        <div class="space-y-5 view-enter">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Total Penghematan</div><div class="font-mono-num text-xl font-extrabold text-[#057a55] mt-1">${formatRp(db.savingsTotal)}</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Pangan Diselamatkan</div><div class="font-mono-num text-xl font-extrabold text-amber-700 mt-1">${formatKg(db.wasteSavedKg)}</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Organik Terolah BSF</div><div class="font-mono-num text-xl font-extrabold text-teal-700 mt-1">${formatKg(db.organicProcessedKg)}</div></div>
+            <div class="card-clean p-4"><div class="text-[11px] font-semibold text-slate-500">Emisi Ditekan</div><div class="font-mono-num text-xl font-extrabold text-sky-700 mt-1">${formatKg(db.carbonSavedKg)}</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 card-clean p-5">
+              <h3 class="text-sm font-extrabold text-[#063d2d] mb-3">Tren Permintaan Pangan Lokal Anonim</h3>
+              <div class="h-60 relative"><canvas id="chart-audit-trend"></canvas></div>
+            </div>
+            <div class="lg:col-span-5 card-clean p-5 space-y-2.5">
+              <h3 class="text-sm font-extrabold text-[#063d2d]">Log Aktivitas Sistem (Anonim)</h3>
+              <div class="space-y-2 max-h-60 overflow-y-auto">
+                ${db.activityLogs.map(l => `
+                  <div class="p-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs">
+                    <div class="flex justify-between text-[10px] font-bold text-slate-400"><span>${l.actor}</span><span class="font-mono-num">${l.time}</span></div>
+                    <div class="text-slate-700 mt-0.5">${l.text}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+            const ctx = document.getElementById('chart-audit-trend');
+            if (ctx) {
+                chartInstances.auditTrend = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
+                        datasets: [{ label: 'Indeks Permintaan Lokal', data: [42, 55, 61, 58, 74, 82], borderColor: '#057a55', backgroundColor: 'rgba(5,122,85,0.1)', fill: true, tension: 0.35 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+            }
+        }
+
+        // =====================================================================
+        // MODUL I: ARSITEKTUR 4 LAPISAN
+        // =====================================================================
+        function renderArsitekturView(container) {
+            const canReset = session.role === 'admin' && !isReadOnly(session.role);
+            container.innerHTML = `
+        <div class="space-y-5 view-enter">
+          <div class="card-clean p-5 space-y-4">
+            <h3 class="text-base font-extrabold text-[#063d2d]">Diagram Interaktif 4 Lapisan Sistem NUTRIVA</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200"><div class="text-[10px] font-extrabold text-sky-700 uppercase">Lapisan 1</div><div class="font-extrabold text-sm text-[#063d2d] mt-1">Bank Data Pangan Lokal</div><p class="text-xs text-slate-600 mt-1">Data TKPI, harga pasar real-time, musim panen &amp; jejak karbon 19 komoditas.</p></div>
+              <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200"><div class="text-[10px] font-extrabold text-purple-700 uppercase">Lapisan 2</div><div class="font-extrabold text-sm text-[#063d2d] mt-1">Otak AI di Server (Cloud)</div><p class="text-xs text-slate-600 mt-1">Optimasi menu 7 hari &amp; pengenal foto kulkas sementara ramah baterai.</p></div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] font-extrabold text-[#057a55] uppercase">Lapisan 3</div><div class="font-extrabold text-sm text-[#063d2d] mt-1">Antarmuka Ramah Pengguna</div><p class="text-xs text-slate-600 mt-1">Visual Isi Piringku tanpa hitung kalori obsesif &amp; Simulator Bot WA.</p></div>
+              <div class="p-4 rounded-2xl bg-lime-50 border border-lime-200"><div class="text-[10px] font-extrabold text-lime-700 uppercase">Lapisan 4</div><div class="font-extrabold text-sm text-[#063d2d] mt-1">Ekosistem Petani &amp; BSF</div><p class="text-xs text-slate-600 mt-1">Sinyal pasar anonim untuk BUMDes &amp; setor sisa organik jadi poin.</p></div>
+            </div>
+          </div>
+
+          <div class="card-clean overflow-hidden">
+            <div class="p-4 border-b border-[#e2ece7]"><h3 class="text-sm font-extrabold text-[#063d2d]">Keunggulan NUTRIVA vs Aplikasi Gizi Biasa</h3></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#f4f8f6] text-slate-500 uppercase text-[10px]">
+                  <tr><th class="px-4 py-3">Aspek</th><th class="px-4 py-3">Aplikasi Gizi Biasa</th><th class="px-4 py-3 text-[#057a55]">NUTRIVA</th></tr>
+                </thead>
+                <tbody class="divide-y divide-[#e2ece7]">
+                  <tr><td class="px-4 py-3 font-bold">Teknologi</td><td class="px-4 py-3 text-slate-500">Resep &amp; kalkulator kalori statis</td><td class="px-4 py-3 font-semibold text-[#057a55]">AI cloud ringan: gizi, harga real-time &amp; stok kulkas</td></tr>
+                  <tr><td class="px-4 py-3 font-bold">Gizi</td><td class="px-4 py-3 text-slate-500">Fokus makanan impor &amp; hitung kalori kaku</td><td class="px-4 py-3 font-semibold text-[#057a55]">Fokus bahan lokal, Isi Piringku &amp; tampilan santai</td></tr>
+                  <tr><td class="px-4 py-3 font-bold">Dampak</td><td class="px-4 py-3 text-slate-500">Hanya kesehatan diri sendiri</td><td class="px-4 py-3 font-semibold text-[#057a55]">Kesehatan, hemat biaya &amp; cegah sampah makanan</td></tr>
+                  <tr><td class="px-4 py-3 font-bold">Target</td><td class="px-4 py-3 text-slate-500">Cenderung menengah ke atas</td><td class="px-4 py-3 font-semibold text-[#057a55]">Anak kos, keluarga hemat sampai tingkat desa</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="card-clean p-4"><h4 class="font-extrabold text-sm text-[#063d2d]">1. Bukan Pengganti Dokter</h4><p class="text-xs text-slate-600 mt-1">Untuk pencegahan dan menu harian orang sehat, bukan terapi diet penyakit berat.</p></div>
+            <div class="card-clean p-4"><h4 class="font-extrabold text-sm text-[#063d2d]">2. Keamanan &amp; Privasi Data</h4><p class="text-xs text-slate-600 mt-1">Foto kulkas diproses sementara lalu dihapus. Data ke petani 100% anonim.</p></div>
+            <div class="card-clean p-4"><h4 class="font-extrabold text-sm text-[#063d2d]">3. Estimasi Foto Perkiraan</h4><p class="text-xs text-slate-600 mt-1">Kamera 2D memakai patokan ukuran visual tangan/piring, bukan timbangan lab.</p></div>
+          </div>
+
+          ${canReset ? `
+            <div class="card-clean p-4 flex flex-wrap items-center justify-between gap-3">
+              <div><div class="text-xs font-extrabold text-[#063d2d]">Kontrol Admin</div><div class="text-[11px] text-slate-500">Kembalikan seluruh data lintas-peran ke kondisi awal prototipe.</div></div>
+              <button onclick="resetAllDemoData()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold">Reset Seluruh Data Demo</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+        }
+
+        function resetAllDemoData() {
+            db = createDefaultDb();
+            saveDb();
+            generateMealPlan(true);
+            navigateTo(currentView);
+            showToast('Seluruh data demo berhasil di-reset ke default.');
+        }
+
+        // API Key Modal
+        function openApiKeyModal() {
+            const current = localStorage.getItem(API_KEY_STORAGE) || '';
+            openModal(`
+        <h3 class="text-base font-extrabold text-[#063d2d]">Pengaturan Gemini Vision API (Opsional)</h3>
+        <p class="text-xs text-slate-500 mt-1">Disimpan lokal di perangkat Anda. Tanpa API key pun, seluruh analisis kamera tetap bekerja dengan simulasi cerdas lokal.</p>
+        <input id="api-key-input" type="password" value="${current}" placeholder="AIza..." class="w-full mt-3 px-3.5 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-mono-num">
+        <div class="flex gap-2 mt-4">
+          <button onclick="localStorage.setItem('${API_KEY_STORAGE}', document.getElementById('api-key-input').value.trim()); closeModal(); showToast('API key disimpan lokal.');" class="flex-1 py-2.5 rounded-xl bg-[#057a55] text-white text-xs font-bold">Simpan</button>
+          <button onclick="localStorage.removeItem('${API_KEY_STORAGE}'); closeModal(); showToast('API key dihapus.', 'info');" class="px-4 py-2.5 rounded-xl bg-[#f4f8f6] border border-[#e2ece7] text-xs font-bold text-slate-600">Hapus</button>
+        </div>
+      `);
+        }
+
+        function openModal(html) {
+            document.getElementById('modal-body').innerHTML = html;
+            document.getElementById('modal-backdrop').classList.remove('hidden');
+        }
+        function closeModal() {
+            document.getElementById('modal-backdrop').classList.add('hidden');
+        }
+
+        // Bootstrap
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDemoRoleCards();
+            document.getElementById('login-email').addEventListener('input', renderDemoRoleCards);
+            if (session && ROLE_CONFIG[session.role]) {
+                enterPortal(session.role);
+            }
+        });
+    </script>
+</body>
+
+</html>
